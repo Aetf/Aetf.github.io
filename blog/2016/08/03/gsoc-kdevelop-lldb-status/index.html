@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="mask-icon" href="/assets/favicon/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/assets/favicon/manifest.json">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"unlimited-code.works","root":"/","images":"/images","scheme":"Muse","darkmode":false,"version":"8.29.0","exturl":false,"sidebar":{"position":"right","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"disqus","storage":true,"lazyload":true,"nav":null,"activeClass":"disqus"},"stickytabs":false,"motion":{"enable":true,"async":true,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeInDown","post_header":"","post_body":"","coll_header":"","sidebar":"slideUpIn"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="After several months’ working, LLDB plugin is now usable for basic debugging use cases. There are less than two weeks left, and it’s time to do a overall status update for the LLDB plugin. Config">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GSoC 2016: Current Status of LLDB Plugin for KDevelop">
+<meta property="og:url" content="https://unlimited-code.works/blog/2016/08/03/gsoc-kdevelop-lldb-status/index.html">
+<meta property="og:site_name" content="Unlimited Code Works">
+<meta property="og:description" content="After several months’ working, LLDB plugin is now usable for basic debugging use cases. There are less than two weeks left, and it’s time to do a overall status update for the LLDB plugin. Config">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://unlimited-code.works/assets/img/body_gsoc-kdevelop-lldb-status-lldbconfigpage.png">
+<meta property="og:image" content="https://unlimited-code.works/assets/img/body_gsoc-kdevelop-lldb-status-debugging.png">
+<meta property="article:published_time" content="2016-08-03T19:04:49.000Z">
+<meta property="article:modified_time" content="2017-01-07T08:47:58.000Z">
+<meta property="article:author" content="Peifeng Yu">
+<meta property="article:tag" content="GSoC2016">
+<meta property="article:tag" content="KDE">
+<meta property="article:tag" content="KDevelop">
+<meta property="article:tag" content="LLDB">
+<meta property="article:tag" content="OpenSource">
+<meta property="article:tag" content="c++">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://unlimited-code.works/assets/img/body_gsoc-kdevelop-lldb-status-lldbconfigpage.png">
+
+
+<link rel="canonical" href="https://unlimited-code.works/blog/2016/08/03/gsoc-kdevelop-lldb-status/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://unlimited-code.works/blog/2016/08/03/gsoc-kdevelop-lldb-status/","path":"blog/2016/08/03/gsoc-kdevelop-lldb-status/","title":"GSoC 2016: Current Status of LLDB Plugin for KDevelop"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>GSoC 2016: Current Status of LLDB Plugin for KDevelop | Unlimited Code Works</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2FDC6GJW57"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-2FDC6GJW57","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.1/pangu.umd.js" integrity="sha256-kRsxecBnwG6mULFPe2E6UKnNm8XfDOuDwCOprjLZuX8=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha256-UF1fgpAiu3tPJN/uCqEUHNe7pnr+QR0SQDNfgglgtcM=" crossorigin="anonymous">
+
+
+<meta name="ocs-site-verification" content="9589b7319f5e5a86375fe6d729cb8c11" />
+
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet">
+
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/Primer/16.1.2/tooltips.min.css"
+      rel="stylesheet">
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<!-- hexo injector head_end start -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-highlight/prism-line-highlight.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/command-line/prism-command-line.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/toolbar/prism-toolbar.css">
+<!-- hexo injector head_end end --><link rel="alternate" href="/atom.xml" title="Unlimited Code Works" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Unlimited Code Works</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">A pessimist because of intelligence, but an optimist because of will.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-projects"><a href="/projects/" rel="section"><i class="fa fa-code fa-fw"></i>Projects</a></li><li class="menu-item menu-item-research"><a href="/research/" rel="section"><i class="fa fa-rocket fa-fw"></i>Research</a></li><li class="menu-item menu-item-articles"><a href="/blog/" rel="section"><i class="fa fa-book fa-fw"></i>Articles</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>Search
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="Searching..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#config-page"><span class="nav-number">1.</span> <span class="nav-text">Config Page</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#debugging"><span class="nav-number">2.</span> <span class="nav-text">Debugging</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#feature-implementation-status"><span class="nav-number">3.</span> <span class="nav-text">Feature Implementation Status</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#known-issues"><span class="nav-number">3.1.</span> <span class="nav-text">Known Issues</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#upstream-bugs"><span class="nav-number">3.2.</span> <span class="nav-text">Upstream Bugs</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Peifeng Yu"
+      src="/assets/img/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Peifeng Yu</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">21</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">34</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="mailto:aetf@unlimited-code.works" title="E-Mail → mailto:aetf@unlimited-code.works" rel="noopener me"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/Aetf" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Aetf" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.linkedin.com/in/peifengyu" title="LinkedIn → https:&#x2F;&#x2F;www.linkedin.com&#x2F;in&#x2F;peifengyu" rel="noopener me" target="_blank"><i class="fab fa-linkedin fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://stackoverflow.com/users/2441376/aetf" title="StackOverflow → https:&#x2F;&#x2F;stackoverflow.com&#x2F;users&#x2F;2441376&#x2F;aetf" rel="noopener me" target="_blank"><i class="fab fa-stack-overflow fa-fw"></i></a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-link fa-fw"></i>
+          Links
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="http://silentming.net/" title="http:&#x2F;&#x2F;silentming.net&#x2F;" rel="noopener" target="_blank">SilentMing's Gensokyo</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://gaochen315.github.io/" title="https:&#x2F;&#x2F;gaochen315.github.io&#x2F;" rel="noopener" target="_blank">Chen Gao</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://yuliang.vision/" title="http:&#x2F;&#x2F;yuliang.vision&#x2F;" rel="noopener" target="_blank">Yuliang Zou</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://zhenghaizhong.com/" title="http:&#x2F;&#x2F;zhenghaizhong.com" rel="noopener" target="_blank">Haizhong Zheng</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://tissue3.github.io/" title="https:&#x2F;&#x2F;tissue3.github.io&#x2F;" rel="noopener" target="_blank">Zhijing Li</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://unlimited-code.works/blog/2016/08/03/gsoc-kdevelop-lldb-status/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/assets/img/avatar.jpg">
+      <meta itemprop="name" content="Peifeng Yu">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Unlimited Code Works">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="GSoC 2016: Current Status of LLDB Plugin for KDevelop | Unlimited Code Works">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          GSoC 2016: Current Status of LLDB Plugin for KDevelop
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2016-08-03 12:04:49" itemprop="dateCreated datePublished" datetime="2016-08-03T12:04:49-07:00">2016-08-03</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">Edited on</span>
+      <time title="Modified: 2017-01-07 00:47:58" itemprop="dateModified" datetime="2017-01-07T00:47:58-08:00">2017-01-07</time>
+    </span>
+
+  
+  
+  <span class="post-meta-item">
+    
+      <span class="post-meta-item-icon">
+        <i class="far fa-comment"></i>
+      </span>
+      <span class="post-meta-item-text">Disqus: </span>
+    
+    <a title="disqus" href="/blog/2016/08/03/gsoc-kdevelop-lldb-status/#disqus_thread" itemprop="discussionUrl">
+      <span class="post-comments-count disqus-comment-count" data-disqus-identifier="blog/2016/08/03/gsoc-kdevelop-lldb-status/" itemprop="commentCount"></span>
+    </a>
+  </span>
+  
+  <div class="flex-break"></div>
+<div class="post-header-tags">
+    <span class="post-tag" >
+        <span class="post-meta-item-icon">
+            <i class="fa fa-tags"></i>
+        </span><span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/c/" itemprop="url" rel="index">
+                <span itemprop="name">c++</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/kde/" itemprop="url" rel="index">
+                <span itemprop="name">KDE</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/kdevelop/" itemprop="url" rel="index">
+                <span itemprop="name">KDevelop</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/opensource/" itemprop="url" rel="index">
+                <span itemprop="name">OpenSource</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/gsoc2016/" itemprop="url" rel="index">
+                <span itemprop="name">GSoC2016</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/lldb/" itemprop="url" rel="index">
+                <span itemprop="name">LLDB</span>
+            </a>
+        </span>
+    </span>
+</div>
+
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><div class="note info"><p>2017.1.6:
+Some of the bugs are fixed, see <a target="_blank" rel="noopener" href="https://reviews.llvm.org/D24711">here</a></p>
+</div>
+<div class="note info"><p>2016.9.2: Update known issues and upstream bugs</p>
+</div>
+<div class="note info"><p>2016.8.22: Update known issues</p>
+</div>
+<div class="note info"><p>2016.8.14: Update feature matrix and known issues</p>
+</div>
+<p>After several months’ working, LLDB plugin is now usable for basic debugging use cases. There are less than two weeks left, and it’s time to do a overall status update for the LLDB plugin.</p>
+<h3 id="config-page">Config Page<a class="header-anchor" href="#config-page"></a></h3>
+<p>Using LLDB as the debugger backend is as easy as using the good old GDB debugger. Simply selecting <code>LLDB</code> in the combox at the top-right corner when editing the debug launch configuration should get things work in most normal cases.</p>
+<p><img data-zoom-src="/assets/img/huge_gsoc-kdevelop-lldb-status-lldbconfigpage.png" data-src="/assets/img/body_gsoc-kdevelop-lldb-status-lldbconfigpage.png" alt="LLDB Config Page" title="LLDB Config Page" /></p>
+<p>Additionally, you can set <code>Debugger Executable</code> pointing to a specific version of <code>LLDB</code>. Note that this path should point to the <code>lldb-mi</code> executable, which is usually in the same folder as the normal <code>lldb</code> executable. Should you need any special configuration, <code>Arguments</code> and <code>Environment</code> let you fine tune the running environmnet of <code>LLDB</code>.</p>
+<p>For common options, <code>Config script</code> lets you execute almost any command right after the debugger starts up. <code>Break on start</code> and <code>Start debugger with</code> (the same as <code>GDB</code>) options also come in handy.</p>
+<p>The remote debugging part has been reworked and is largely simplified compared to the <code>GDB</code> one. You only need to start the remote debugging server (<code>lldb-server gdbserver</code>) and set hostname and port in the config page along with a writable folder on the remote machine. KDevelop will take care of uploading and starting your program.</p>
+<h3 id="debugging">Debugging<a class="header-anchor" href="#debugging"></a></h3>
+<p>After started the debug session, you will be taken to the familiar KDevelop debug mode, with similar tool views available, backed by <code>LLDB</code>.</p>
+<p>Variables and Framestack tool views should work as expected. In case you need to execute some complex command directly in <code>LLDB</code>, there’s the reworked Debugger Console.</p>
+<p><img data-zoom-src="/assets/img/huge_gsoc-kdevelop-lldb-status-debugging.png" data-src="/assets/img/body_gsoc-kdevelop-lldb-status-debugging.png" alt="Debug Session using LLDB" title="Debug Session using LLDB" /></p>
+<p>!!! info “Tips”
+There’s a “repeat” mode in the Debugger Console. If you check the small button left to the command edit, you can press enter directly to repeat the last command.</p>
+<h2 id="feature-implementation-status">Feature Implementation Status<a class="header-anchor" href="#feature-implementation-status"></a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">Feature</th>
+<th style="text-align:center">Working</th>
+<th style="text-align:center">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">Execution control</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:center">Break points</td>
+<td style="text-align:center">Partial</td>
+<td style="text-align:center">With caveats, see <a href="#known-issues">Known Issues</a></td>
+</tr>
+<tr>
+<td style="text-align:center">Frame stack list</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:center">Symbol info when hover</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:center">Variables &amp; Expressions</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">see <a href="#known-issues">Known Issues</a></td>
+</tr>
+<tr>
+<td style="text-align:center">Pretty Printer &amp; Unicode</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:center">Multi-threaded debugee</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">With <code>LLDB</code> latest trunk version, (svn265858, at the time of writting)</td>
+</tr>
+<tr>
+<td style="text-align:center">Debugger console</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">See <a href="#known-issues">Known Issues</a></td>
+</tr>
+<tr>
+<td style="text-align:center">Remote debugging</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Only tested on localhost, see <a href="#known-issues">Known Issues</a></td>
+</tr>
+<tr>
+<td style="text-align:center">Disassembly/Register view</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Missing necessary command in <code>lldb-mi</code>: <a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28718" title="LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show">Bug 28718</a>, <a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28859" title="LLDB-MI: data-disassemble command doesn't accept &quot;$pc&quot; as start and end address parameter">Bug 28859</a></td>
+</tr>
+<tr>
+<td style="text-align:center">Memory view</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:center">Watch points</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:center">Attach to process</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Due to <a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28858" title="LLDB-MI: no notification about process stopped if attaching to a process">Bug 28858</a></td>
+</tr>
+<tr>
+<td style="text-align:center">Examine core file</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Implemented, not accessible from UI, not tested yet</td>
+</tr>
+<tr>
+<td style="text-align:center">Drkonqi support</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Implemented, not tested yet</td>
+</tr>
+</tbody>
+</table>
+<h3 id="known-issues">Known Issues<a class="header-anchor" href="#known-issues"></a></h3>
+<ul>
+<li>Debugger console
+<ul>
+<li>Debugger CLI stdout isn’t shown, due to <a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28026" title="LLDB-MI doesn't properly output CLI command response using console-stream-output stream">Bug 28026</a></li>
+</ul>
+</li>
+<li>Remote debugging
+<ul>
+<li>When using <code>lldb-server gdbserver</code> as remote server, server exits once debug session ended.</li>
+<li>When using <code>gdbserver</code> as remote server
+<ul>
+<li>Remote work path can’t contain space</li>
+<li>Can’t actually start inferior</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Variables view
+<ul>
+<li><del>Variables and expression won’t get updated when their values change, possibly due to <code>lldb-mi</code> doesn’t report them in the <code>changelist</code> result.</del></li>
+<li>Variables may not be updated when jumping between frames and threads, due to <a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28621" title="lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event">Bug 28621</a></li>
+</ul>
+</li>
+<li>Breakpoints
+<ul>
+<li>Pending breakpoints doesn’t work (<a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28702" title="LLDB-MI: pending break point set with command break-insert -f doesn't get resolved">Bug 28702</a>, <a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28703" title="LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)">Bug 28703</a>), as well as anything relies on it, i.e. ~break on start~ (break on start is fixed to work even without pending breakpoint support) .
+<ul>
+<li>Can still manually set pending breakpoints</li>
+</ul>
+</li>
+<li>Breakpoint hit count is not updated timely (<a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28860" title="LLDB-MI: no breakpoint-modified notification when a breakpoint is hit">Bug 28860</a>)</li>
+<li>No watchpoint support
+<ul>
+<li>Can still manually add watch point</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Changing working directory has no effect (<a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=30265" title="LLDB-MI: environment-cd doesn't change working directory for inferior">Bug 30265</a>)</li>
+</ul>
+<h3 id="upstream-bugs">Upstream Bugs<a class="header-anchor" href="#upstream-bugs"></a></h3>
+<p>Actually most non-working issues are due to some kind of upstream bugs in <code>lldb-mi</code>. There’s a <code>debugers/lldb/TODO.txt</code> in the repo which contains more detailed description of current limitations and link to related LLDB bug reports. But here’s a quick list of opening bugs.</p>
+<p>Some of these bugs already have patch available, so be sure to check out their bugzilla page.</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=25000" title="lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested (&quot;process launch -s&quot; OR &quot;-exec-run --start&quot;)">Bug 25000</a> - lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested (“process launch -s” OR “-exec-run --start”)</li>
+<li><del><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28026" title="LLDB-MI doesn't properly output CLI command response using console-stream-output stream">Bug 28026</a> - LLDB-MI doesn’t properly output CLI command response using console-stream-output stream</del></li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28621" title="lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event">Bug 28621</a> - lldb-mi can’t get variables of a frame (-stack-list-* MI-commands) if the thread didn’t cause the stop event</li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28698" title="[lldb-mi] -break-insert with -f (pending flag) requires additional parameter">Bug 28698</a> - [lldb-mi] -break-insert with -f (pending flag) requires additional parameter</li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28702" title="LLDB-MI: pending break point set with command break-insert -f doesn't get resolved">Bug 28702</a> - LLDB-MI: pending break point set with command break-insert -f doesn’t get resolved</li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28703" title="LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)">Bug 28703</a> - LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)</li>
+<li><del><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28718" title="LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show">Bug 28718</a> - LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show</del></li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28857" title="LLDB-MI: break-enable doesn't enable specified breakpoints">Bug 28857</a> - LLDB-MI: break-enable doesn’t enable specified breakpoints</li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28858" title="LLDB-MI: no notification about process stopped if attaching to a process">Bug 28858</a> - LLDB-MI: no notification about process stopped if attaching to a process</li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28859" title="LLDB-MI: data-disassemble command doesn't accept &quot;$pc&quot; as start and end address parameter">Bug 28859</a> - LLDB-MI: data-disassemble command doesn’t accept “$pc” as start and end address parameter</li>
+<li><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28860" title="LLDB-MI: no breakpoint-modified notification when a breakpoint is hit">Bug 28860</a> - LLDB-MI: no breakpoint-modified notification when a breakpoint is hit</li>
+<li><del><a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=30265" title="LLDB-MI: environment-cd doesn't change working directory for inferior">Bug 30265</a> -  LLDB-MI: environment-cd doesn’t change working directory for inferior</del></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>Post author:  </strong>Peifeng Yu
+  </li>
+  <li class="post-copyright-link">
+      <strong>Post link: </strong>
+      <a href="https://unlimited-code.works/blog/2016/08/03/gsoc-kdevelop-lldb-status/" title="GSoC 2016: Current Status of LLDB Plugin for KDevelop">https://unlimited-code.works/blog/2016/08/03/gsoc-kdevelop-lldb-status/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>Copyright Notice:  </strong>All articles in this blog are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> unless stating additionally.
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/c/" rel="tag"># c++</a>
+              <a href="/tags/kde/" rel="tag"># KDE</a>
+              <a href="/tags/kdevelop/" rel="tag"># KDevelop</a>
+              <a href="/tags/opensource/" rel="tag"># OpenSource</a>
+              <a href="/tags/gsoc2016/" rel="tag"># GSoC2016</a>
+              <a href="/tags/lldb/" rel="tag"># LLDB</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/blog/2016/06/29/gsoc-midterm-evaluation/" rel="prev" title="GSoC 2016: Mid-term Evaluation">
+                  <i class="fa fa-angle-left"></i> GSoC 2016: Mid-term Evaluation
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/blog/2016/08/03/build-kdevelop-against-custom-kdevplatform/" rel="next" title="Build KDevelop Against Custom KDevPlatform">
+                  Build KDevelop Against Custom KDevPlatform <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2015 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Peifeng Yu</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"unlimitedcodeworks","count":true,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+<script src="/assets/theme/main.js"></script>
+
+<!-- hexo injector body_end start -->
+<script src="/assets/prism-bundle.js"></script>
+<script src="/assets/prism-plus.js" data-pjax=""></script>
+<!-- hexo injector body_end end --></body>
+</html>

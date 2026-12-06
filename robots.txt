@@ -1,0 +1,7 @@
+User-agent: linkcheck
+Disallow:
+
+User-agent: *
+Disallow: /drafts/
+Disallow: /assets/
+Disallow: /theme/

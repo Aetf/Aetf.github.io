@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="mask-icon" href="/assets/favicon/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/assets/favicon/manifest.json">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"unlimited-code.works","root":"/","images":"/images","scheme":"Muse","darkmode":false,"version":"8.29.0","exturl":false,"sidebar":{"position":"right","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"disqus","storage":true,"lazyload":true,"nav":null,"activeClass":"disqus"},"stickytabs":false,"motion":{"enable":true,"async":true,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeInDown","post_header":"","post_body":"","coll_header":"","sidebar":"slideUpIn"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="使用前向星方法（应该是吧？我着实不确定这种我不知道从哪看到之后一直在用的存储方法究竟叫什么&#x3D; &#x3D;）存储的带权图，实现了通用的DFS和BFS算法，可以通过函数对象使用。 正好这两天复习算法，所以整理了一下。有些时候有这么一个模板还是挺方便的说。 直接上代码了 struct ForwardStarWGraph; struct Node;  struct CallbackFunctor {     vi">
+<meta property="og:type" content="article">
+<meta property="og:title" content="带权图模板">
+<meta property="og:url" content="https://unlimited-code.works/blog/2013/12/22/weighted-graph-template/index.html">
+<meta property="og:site_name" content="Unlimited Code Works">
+<meta property="og:description" content="使用前向星方法（应该是吧？我着实不确定这种我不知道从哪看到之后一直在用的存储方法究竟叫什么&#x3D; &#x3D;）存储的带权图，实现了通用的DFS和BFS算法，可以通过函数对象使用。 正好这两天复习算法，所以整理了一下。有些时候有这么一个模板还是挺方便的说。 直接上代码了 struct ForwardStarWGraph; struct Node;  struct CallbackFunctor {     vi">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2013-12-23T07:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T06:49:45.000Z">
+<meta property="article:author" content="Peifeng Yu">
+<meta property="article:tag" content="ACM">
+<meta property="article:tag" content="BFS">
+<meta property="article:tag" content="DFS">
+<meta property="article:tag" content="ForwardStar">
+<meta property="article:tag" content="Functor">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://unlimited-code.works/blog/2013/12/22/weighted-graph-template/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://unlimited-code.works/blog/2013/12/22/weighted-graph-template/","path":"blog/2013/12/22/weighted-graph-template/","title":"带权图模板"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>带权图模板 | Unlimited Code Works</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2FDC6GJW57"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-2FDC6GJW57","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.1/pangu.umd.js" integrity="sha256-kRsxecBnwG6mULFPe2E6UKnNm8XfDOuDwCOprjLZuX8=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha256-UF1fgpAiu3tPJN/uCqEUHNe7pnr+QR0SQDNfgglgtcM=" crossorigin="anonymous">
+
+
+<meta name="ocs-site-verification" content="9589b7319f5e5a86375fe6d729cb8c11" />
+
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet">
+
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/Primer/16.1.2/tooltips.min.css"
+      rel="stylesheet">
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<!-- hexo injector head_end start -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/themes/prism.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-numbers/prism-line-numbers.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-highlight/prism-line-highlight.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/command-line/prism-command-line.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/toolbar/prism-toolbar.css">
+<!-- hexo injector head_end end --><link rel="alternate" href="/atom.xml" title="Unlimited Code Works" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Unlimited Code Works</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">A pessimist because of intelligence, but an optimist because of will.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-projects"><a href="/projects/" rel="section"><i class="fa fa-code fa-fw"></i>Projects</a></li><li class="menu-item menu-item-research"><a href="/research/" rel="section"><i class="fa fa-rocket fa-fw"></i>Research</a></li><li class="menu-item menu-item-articles"><a href="/blog/" rel="section"><i class="fa fa-book fa-fw"></i>Articles</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>Search
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="Searching..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-overview-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Peifeng Yu"
+      src="/assets/img/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Peifeng Yu</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">21</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">34</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="mailto:aetf@unlimited-code.works" title="E-Mail → mailto:aetf@unlimited-code.works" rel="noopener me"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/Aetf" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Aetf" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.linkedin.com/in/peifengyu" title="LinkedIn → https:&#x2F;&#x2F;www.linkedin.com&#x2F;in&#x2F;peifengyu" rel="noopener me" target="_blank"><i class="fab fa-linkedin fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://stackoverflow.com/users/2441376/aetf" title="StackOverflow → https:&#x2F;&#x2F;stackoverflow.com&#x2F;users&#x2F;2441376&#x2F;aetf" rel="noopener me" target="_blank"><i class="fab fa-stack-overflow fa-fw"></i></a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-link fa-fw"></i>
+          Links
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="http://silentming.net/" title="http:&#x2F;&#x2F;silentming.net&#x2F;" rel="noopener" target="_blank">SilentMing's Gensokyo</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://gaochen315.github.io/" title="https:&#x2F;&#x2F;gaochen315.github.io&#x2F;" rel="noopener" target="_blank">Chen Gao</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://yuliang.vision/" title="http:&#x2F;&#x2F;yuliang.vision&#x2F;" rel="noopener" target="_blank">Yuliang Zou</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://zhenghaizhong.com/" title="http:&#x2F;&#x2F;zhenghaizhong.com" rel="noopener" target="_blank">Haizhong Zheng</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://tissue3.github.io/" title="https:&#x2F;&#x2F;tissue3.github.io&#x2F;" rel="noopener" target="_blank">Zhijing Li</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://unlimited-code.works/blog/2013/12/22/weighted-graph-template/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/assets/img/avatar.jpg">
+      <meta itemprop="name" content="Peifeng Yu">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Unlimited Code Works">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="带权图模板 | Unlimited Code Works">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          带权图模板
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2013-12-22 23:40:00" itemprop="dateCreated datePublished" datetime="2013-12-22T23:40:00-08:00">2013-12-22</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">Edited on</span>
+      <time title="Modified: 2026-12-05 22:49:45" itemprop="dateModified" datetime="2026-12-05T22:49:45-08:00">2026-12-05</time>
+    </span>
+
+  
+  
+  <span class="post-meta-item">
+    
+      <span class="post-meta-item-icon">
+        <i class="far fa-comment"></i>
+      </span>
+      <span class="post-meta-item-text">Disqus: </span>
+    
+    <a title="disqus" href="/blog/2013/12/22/weighted-graph-template/#disqus_thread" itemprop="discussionUrl">
+      <span class="post-comments-count disqus-comment-count" data-disqus-identifier="blog/2013/12/22/weighted-graph-template/" itemprop="commentCount"></span>
+    </a>
+  </span>
+  
+  <div class="flex-break"></div>
+<div class="post-header-tags">
+    <span class="post-tag" >
+        <span class="post-meta-item-icon">
+            <i class="fa fa-tags"></i>
+        </span><span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/acm/" itemprop="url" rel="index">
+                <span itemprop="name">ACM</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/dfs/" itemprop="url" rel="index">
+                <span itemprop="name">DFS</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/bfs/" itemprop="url" rel="index">
+                <span itemprop="name">BFS</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/forwardstar/" itemprop="url" rel="index">
+                <span itemprop="name">ForwardStar</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/functor/" itemprop="url" rel="index">
+                <span itemprop="name">Functor</span>
+            </a>
+        </span>
+    </span>
+</div>
+
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>使用前向星方法（应该是吧？我着实不确定这种我不知道从哪看到之后一直在用的存储方法究竟叫什么= =）存储的带权图，实现了通用的DFS和BFS算法，可以通过函数对象使用。</p>
+<p>正好这两天复习算法，所以整理了一下。有些时候有这么一个模板还是挺方便的说。</p>
+<p>直接上代码了</p>
+<pre class="line-numbers language-cpp" style="max-height: 30em" data-prismjs-copy-timeout="500" tabindex="0"><code id="ed008e3d" class="language-cpp" data-prism-hydrate="{&quot;element&quot;:&quot;ed008e3d&quot;,&quot;language&quot;:&quot;cpp&quot;,&quot;code&quot;:&quot;struct ForwardStarWGraph;\nstruct Node;\n\nstruct CallbackFunctor\n{\n    virtual bool shouldExtend(ForwardStarWGraph\u0026 graph, Node&amp; toExtend) = 0;\n    virtual bool operator() (ForwardStarWGraph&amp; graph, Node&amp; curr) = 0;\n};\n\nstruct Node\n{\n    int i;\n    int from;\n    int edge;\n    int totalWight;\n    vector\u003cint\u003e path;\n};\n\nconst int N = 20; // max vertex conut\nconst int M = N*N; // max edge count\n\nstruct ForwardStarWGraph\n{\n    int to[M], nxt[M], head[N];\n    int wight[M];\n    int ecnt;\n    // Actual vertex number\n    int n;\n\n    void graphInit(int nn, int m)\n    {\n        ecnt = 0;\n        n = nn;\n        memset(head, -1, sizeof(head));\n    }\n\n    // Add an edge, vertex counts from 0\n    void addEdge(int u, int v, int w)\n    {\n        to[ecnt] = v;\n        wight[ecnt] = w;\n        nxt[ecnt] = head[u];\n        head[u] = ecnt;\n        ecnt++;\n    }\n\n    // Add an undirectional edge\n    void addBiEdge(int u, int v, int w)\n    {\n        addEdge(u, v, w);\n        addEdge(v, u, w);\n    }\n\n    int wightBetween(int a, int b)\n    {\n        if(a == b)\n            return 0;\n        for(int e = head[a]; e!= -1; e = nxt[e])\n        {\n            if(to[e] == b)\n                return wight[e];\n        }\n        return -1;\n    }\n\n    void bfs(CallbackFunctor&amp; func)\n    {\n        queue<Node> Q;\n\n        Node tem;\n        tem.i = 0;\n        tem.from = -1;\n        tem.edge = -1;\n        tem.totalWight = 0;\n        tem.path.push_back(0);\n        Q.push(tem);\n\n        while(!Q.empty())\n        {\n            Node t = Q.front(); Q.pop();\n\n            func(*this, t);\n\n            for(int e = head[t.i]; e!= -1; e = nxt[e])\n            {\n                if(to[e] == t.from)\n                    continue;\n                Node t2;\n                t2.i = to[e];\n                t2.from = t.i;\n                t2.edge = e;\n                t2.totalWight = t.totalWight + wight[e];\n                t2.path = t.path; t2.path.push_back(t2.i);\n                if(func.shouldExtend(*this, t2))\n                {\n                    Q.push(t2);\n                }\n            }\n        }\n    }\n\n    void dfs(CallbackFunctor&amp; func)\n    {\n        stack<Node> Q;\n\n        Node tem;\n        tem.i = 0;\n        tem.from = -1;\n        tem.edge = -1;\n        tem.totalWight = 0;\n        tem.path.push_back(0);\n        Q.push(tem);\n\n        while(!Q.empty())\n        {\n            Node t = Q.top(); Q.pop();\n\n            func(*this, t);\n\n            for(int e = head[t.i]; e!= -1; e = nxt[e])\n            {\n                if(to[e] == t.from)\n                    continue;\n                Node t2;\n                t2.i = to[e];\n                t2.from = t.i;\n                t2.edge = e;\n                t2.totalWight = t.totalWight + wight[e];\n                t2.path = t.path; t2.path.push_back(t2.i);\n                if(func.shouldExtend(*this, t2))\n                {\n                    Q.push(t2);\n                }\n            }\n        }\n    }\n};&quot;,&quot;settings&quot;:{},&quot;vars&quot;:{&quot;command-line&quot;:{&quot;complete&quot;:true}},&quot;highlightedCode&quot;:&quot;<span class=\&quot;token keyword\&quot;>struct</span> <span class=\&quot;token class-name\&quot;>ForwardStarWGraph</span><span class=\&quot;token punctuation\&quot;>;</span>\n<span class=\&quot;token keyword\&quot;>struct</span> <span class=\&quot;token class-name\&quot;>Node</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n<span class=\&quot;token keyword\&quot;>struct</span> <span class=\&quot;token class-name\&quot;>CallbackFunctor</span>\n<span class=\&quot;token punctuation\&quot;>{</span>\n    <span class=\&quot;token keyword\&quot;>virtual</span> <span class=\&quot;token keyword\&quot;>bool</span> <span class=\&quot;token function\&quot;>shouldExtend</span><span class=\&quot;token punctuation\&quot;>(</span>ForwardStarWGraph<span class=\&quot;token operator\&quot;>&amp;amp;</span> graph<span class=\&quot;token punctuation\&quot;>,</span> Node<span class=\&quot;token operator\&quot;>&amp;amp;</span> toExtend<span class=\&quot;token punctuation\&quot;>)</span> <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token keyword\&quot;>virtual</span> <span class=\&quot;token keyword\&quot;>bool</span> <span class=\&quot;token keyword\&quot;>operator</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span> <span class=\&quot;token punctuation\&quot;>(</span>ForwardStarWGraph<span class=\&quot;token operator\&quot;>&amp;amp;</span> graph<span class=\&quot;token punctuation\&quot;>,</span> Node<span class=\&quot;token operator\&quot;>&amp;amp;</span> curr<span class=\&quot;token punctuation\&quot;>)</span> <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n<span class=\&quot;token punctuation\&quot;>}</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n<span class=\&quot;token keyword\&quot;>struct</span> <span class=\&quot;token class-name\&quot;>Node</span>\n<span class=\&quot;token punctuation\&quot;>{</span>\n    <span class=\&quot;token keyword\&quot;>int</span> i<span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token keyword\&quot;>int</span> from<span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token keyword\&quot;>int</span> edge<span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token keyword\&quot;>int</span> totalWight<span class=\&quot;token punctuation\&quot;>;</span>\n    vector<span class=\&quot;token operator\&quot;>&amp;lt;</span><span class=\&quot;token keyword\&quot;>int</span><span class=\&quot;token operator\&quot;>></span> path<span class=\&quot;token punctuation\&quot;>;</span>\n<span class=\&quot;token punctuation\&quot;>}</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n<span class=\&quot;token keyword\&quot;>const</span> <span class=\&quot;token keyword\&quot;>int</span> N <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>20</span><span class=\&quot;token punctuation\&quot;>;</span> <span class=\&quot;token comment\&quot;>// max vertex conut</span>\n<span class=\&quot;token keyword\&quot;>const</span> <span class=\&quot;token keyword\&quot;>int</span> M <span class=\&quot;token operator\&quot;>=</span> N<span class=\&quot;token operator\&quot;>*</span>N<span class=\&quot;token punctuation\&quot;>;</span> <span class=\&quot;token comment\&quot;>// max edge count</span>\n\n<span class=\&quot;token keyword\&quot;>struct</span> <span class=\&quot;token class-name\&quot;>ForwardStarWGraph</span>\n<span class=\&quot;token punctuation\&quot;>{</span>\n    <span class=\&quot;token keyword\&quot;>int</span> to<span class=\&quot;token punctuation\&quot;>[</span>M<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>,</span> nxt<span class=\&quot;token punctuation\&quot;>[</span>M<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>,</span> head<span class=\&quot;token punctuation\&quot;>[</span>N<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token keyword\&quot;>int</span> wight<span class=\&quot;token punctuation\&quot;>[</span>M<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token keyword\&quot;>int</span> ecnt<span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token comment\&quot;>// Actual vertex number</span>\n    <span class=\&quot;token keyword\&quot;>int</span> n<span class=\&quot;token punctuation\&quot;>;</span>\n\n    <span class=\&quot;token keyword\&quot;>void</span> <span class=\&quot;token function\&quot;>graphInit</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> nn<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token keyword\&quot;>int</span> m<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        ecnt <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n        n <span class=\&quot;token operator\&quot;>=</span> nn<span class=\&quot;token punctuation\&quot;>;</span>\n        <span class=\&quot;token function\&quot;>memset</span><span class=\&quot;token punctuation\&quot;>(</span>head<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token keyword\&quot;>sizeof</span><span class=\&quot;token punctuation\&quot;>(</span>head<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n\n    <span class=\&quot;token comment\&quot;>// Add an edge, vertex counts from 0</span>\n    <span class=\&quot;token keyword\&quot;>void</span> <span class=\&quot;token function\&quot;>addEdge</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> u<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token keyword\&quot;>int</span> v<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token keyword\&quot;>int</span> w<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        to<span class=\&quot;token punctuation\&quot;>[</span>ecnt<span class=\&quot;token punctuation\&quot;>]</span> <span class=\&quot;token operator\&quot;>=</span> v<span class=\&quot;token punctuation\&quot;>;</span>\n        wight<span class=\&quot;token punctuation\&quot;>[</span>ecnt<span class=\&quot;token punctuation\&quot;>]</span> <span class=\&quot;token operator\&quot;>=</span> w<span class=\&quot;token punctuation\&quot;>;</span>\n        nxt<span class=\&quot;token punctuation\&quot;>[</span>ecnt<span class=\&quot;token punctuation\&quot;>]</span> <span class=\&quot;token operator\&quot;>=</span> head<span class=\&quot;token punctuation\&quot;>[</span>u<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n        head<span class=\&quot;token punctuation\&quot;>[</span>u<span class=\&quot;token punctuation\&quot;>]</span> <span class=\&quot;token operator\&quot;>=</span> ecnt<span class=\&quot;token punctuation\&quot;>;</span>\n        ecnt<span class=\&quot;token operator\&quot;>++</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n\n    <span class=\&quot;token comment\&quot;>// Add an undirectional edge</span>\n    <span class=\&quot;token keyword\&quot;>void</span> <span class=\&quot;token function\&quot;>addBiEdge</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> u<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token keyword\&quot;>int</span> v<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token keyword\&quot;>int</span> w<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        <span class=\&quot;token function\&quot;>addEdge</span><span class=\&quot;token punctuation\&quot;>(</span>u<span class=\&quot;token punctuation\&quot;>,</span> v<span class=\&quot;token punctuation\&quot;>,</span> w<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n        <span class=\&quot;token function\&quot;>addEdge</span><span class=\&quot;token punctuation\&quot;>(</span>v<span class=\&quot;token punctuation\&quot;>,</span> u<span class=\&quot;token punctuation\&quot;>,</span> w<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n\n    <span class=\&quot;token keyword\&quot;>int</span> <span class=\&quot;token function\&quot;>wightBetween</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> a<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token keyword\&quot;>int</span> b<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        <span class=\&quot;token keyword\&quot;>if</span><span class=\&quot;token punctuation\&quot;>(</span>a <span class=\&quot;token operator\&quot;>==</span> b<span class=\&quot;token punctuation\&quot;>)</span>\n            <span class=\&quot;token keyword\&quot;>return</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n        <span class=\&quot;token keyword\&quot;>for</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> e <span class=\&quot;token operator\&quot;>=</span> head<span class=\&quot;token punctuation\&quot;>[</span>a<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span> e<span class=\&quot;token operator\&quot;>!=</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span> e <span class=\&quot;token operator\&quot;>=</span> nxt<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>)</span>\n        <span class=\&quot;token punctuation\&quot;>{</span>\n            <span class=\&quot;token keyword\&quot;>if</span><span class=\&quot;token punctuation\&quot;>(</span>to<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span> <span class=\&quot;token operator\&quot;>==</span> b<span class=\&quot;token punctuation\&quot;>)</span>\n                <span class=\&quot;token keyword\&quot;>return</span> wight<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n        <span class=\&quot;token punctuation\&quot;>}</span>\n        <span class=\&quot;token keyword\&quot;>return</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n\n    <span class=\&quot;token keyword\&quot;>void</span> <span class=\&quot;token function\&quot;>bfs</span><span class=\&quot;token punctuation\&quot;>(</span>CallbackFunctor<span class=\&quot;token operator\&quot;>&amp;amp;</span> func<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        queue<span class=\&quot;token operator\&quot;>&amp;lt;</span>Node<span class=\&quot;token operator\&quot;>></span> Q<span class=\&quot;token punctuation\&quot;>;</span>\n\n        Node tem<span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>i <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>from <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>edge <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>totalWight <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>path<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push_back</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n        Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push</span><span class=\&quot;token punctuation\&quot;>(</span>tem<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n        <span class=\&quot;token keyword\&quot;>while</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token operator\&quot;>!</span>Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>empty</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>)</span>\n        <span class=\&quot;token punctuation\&quot;>{</span>\n            Node t <span class=\&quot;token operator\&quot;>=</span> Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>front</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span> Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>pop</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n            <span class=\&quot;token function\&quot;>func</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token operator\&quot;>*</span><span class=\&quot;token keyword\&quot;>this</span><span class=\&quot;token punctuation\&quot;>,</span> t<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n            <span class=\&quot;token keyword\&quot;>for</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> e <span class=\&quot;token operator\&quot;>=</span> head<span class=\&quot;token punctuation\&quot;>[</span>t<span class=\&quot;token punctuation\&quot;>.</span>i<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span> e<span class=\&quot;token operator\&quot;>!=</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span> e <span class=\&quot;token operator\&quot;>=</span> nxt<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>)</span>\n            <span class=\&quot;token punctuation\&quot;>{</span>\n                <span class=\&quot;token keyword\&quot;>if</span><span class=\&quot;token punctuation\&quot;>(</span>to<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span> <span class=\&quot;token operator\&quot;>==</span> t<span class=\&quot;token punctuation\&quot;>.</span>from<span class=\&quot;token punctuation\&quot;>)</span>\n                    <span class=\&quot;token keyword\&quot;>continue</span><span class=\&quot;token punctuation\&quot;>;</span>\n                Node t2<span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>i <span class=\&quot;token operator\&quot;>=</span> to<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>from <span class=\&quot;token operator\&quot;>=</span> t<span class=\&quot;token punctuation\&quot;>.</span>i<span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>edge <span class=\&quot;token operator\&quot;>=</span> e<span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>totalWight <span class=\&quot;token operator\&quot;>=</span> t<span class=\&quot;token punctuation\&quot;>.</span>totalWight <span class=\&quot;token operator\&quot;>+</span> wight<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>path <span class=\&quot;token operator\&quot;>=</span> t<span class=\&quot;token punctuation\&quot;>.</span>path<span class=\&quot;token punctuation\&quot;>;</span> t2<span class=\&quot;token punctuation\&quot;>.</span>path<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push_back</span><span class=\&quot;token punctuation\&quot;>(</span>t2<span class=\&quot;token punctuation\&quot;>.</span>i<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n                <span class=\&quot;token keyword\&quot;>if</span><span class=\&quot;token punctuation\&quot;>(</span>func<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>shouldExtend</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token operator\&quot;>*</span><span class=\&quot;token keyword\&quot;>this</span><span class=\&quot;token punctuation\&quot;>,</span> t2<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>)</span>\n                <span class=\&quot;token punctuation\&quot;>{</span>\n                    Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push</span><span class=\&quot;token punctuation\&quot;>(</span>t2<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n                <span class=\&quot;token punctuation\&quot;>}</span>\n            <span class=\&quot;token punctuation\&quot;>}</span>\n        <span class=\&quot;token punctuation\&quot;>}</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n\n    <span class=\&quot;token keyword\&quot;>void</span> <span class=\&quot;token function\&quot;>dfs</span><span class=\&quot;token punctuation\&quot;>(</span>CallbackFunctor<span class=\&quot;token operator\&quot;>&amp;amp;</span> func<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        stack<span class=\&quot;token operator\&quot;>&amp;lt;</span>Node<span class=\&quot;token operator\&quot;>></span> Q<span class=\&quot;token punctuation\&quot;>;</span>\n\n        Node tem<span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>i <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>from <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>edge <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>totalWight <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n        tem<span class=\&quot;token punctuation\&quot;>.</span>path<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push_back</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n        Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push</span><span class=\&quot;token punctuation\&quot;>(</span>tem<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n        <span class=\&quot;token keyword\&quot;>while</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token operator\&quot;>!</span>Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>empty</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>)</span>\n        <span class=\&quot;token punctuation\&quot;>{</span>\n            Node t <span class=\&quot;token operator\&quot;>=</span> Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>top</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span> Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>pop</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n            <span class=\&quot;token function\&quot;>func</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token operator\&quot;>*</span><span class=\&quot;token keyword\&quot;>this</span><span class=\&quot;token punctuation\&quot;>,</span> t<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n            <span class=\&quot;token keyword\&quot;>for</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> e <span class=\&quot;token operator\&quot;>=</span> head<span class=\&quot;token punctuation\&quot;>[</span>t<span class=\&quot;token punctuation\&quot;>.</span>i<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span> e<span class=\&quot;token operator\&quot;>!=</span> <span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>;</span> e <span class=\&quot;token operator\&quot;>=</span> nxt<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>)</span>\n            <span class=\&quot;token punctuation\&quot;>{</span>\n                <span class=\&quot;token keyword\&quot;>if</span><span class=\&quot;token punctuation\&quot;>(</span>to<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span> <span class=\&quot;token operator\&quot;>==</span> t<span class=\&quot;token punctuation\&quot;>.</span>from<span class=\&quot;token punctuation\&quot;>)</span>\n                    <span class=\&quot;token keyword\&quot;>continue</span><span class=\&quot;token punctuation\&quot;>;</span>\n                Node t2<span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>i <span class=\&quot;token operator\&quot;>=</span> to<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>from <span class=\&quot;token operator\&quot;>=</span> t<span class=\&quot;token punctuation\&quot;>.</span>i<span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>edge <span class=\&quot;token operator\&quot;>=</span> e<span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>totalWight <span class=\&quot;token operator\&quot;>=</span> t<span class=\&quot;token punctuation\&quot;>.</span>totalWight <span class=\&quot;token operator\&quot;>+</span> wight<span class=\&quot;token punctuation\&quot;>[</span>e<span class=\&quot;token punctuation\&quot;>]</span><span class=\&quot;token punctuation\&quot;>;</span>\n                t2<span class=\&quot;token punctuation\&quot;>.</span>path <span class=\&quot;token operator\&quot;>=</span> t<span class=\&quot;token punctuation\&quot;>.</span>path<span class=\&quot;token punctuation\&quot;>;</span> t2<span class=\&quot;token punctuation\&quot;>.</span>path<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push_back</span><span class=\&quot;token punctuation\&quot;>(</span>t2<span class=\&quot;token punctuation\&quot;>.</span>i<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n                <span class=\&quot;token keyword\&quot;>if</span><span class=\&quot;token punctuation\&quot;>(</span>func<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>shouldExtend</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token operator\&quot;>*</span><span class=\&quot;token keyword\&quot;>this</span><span class=\&quot;token punctuation\&quot;>,</span> t2<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>)</span>\n                <span class=\&quot;token punctuation\&quot;>{</span>\n                    Q<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>push</span><span class=\&quot;token punctuation\&quot;>(</span>t2<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n                <span class=\&quot;token punctuation\&quot;>}</span>\n            <span class=\&quot;token punctuation\&quot;>}</span>\n        <span class=\&quot;token punctuation\&quot;>}</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n<span class=\&quot;token punctuation\&quot;>}</span><span class=\&quot;token punctuation\&quot;>;</span>&quot;,&quot;plugins&quot;:{&quot;lineNumbers&quot;:true}}"><span class="token keyword">struct</span> <span class="token class-name">ForwardStarWGraph</span><span class="token punctuation">;</span>
+<span class="token keyword">struct</span> <span class="token class-name">Node</span><span class="token punctuation">;</span>
+
+<span class="token keyword">struct</span> <span class="token class-name">CallbackFunctor</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">virtual</span> <span class="token keyword">bool</span> <span class="token function">shouldExtend</span><span class="token punctuation">(</span>ForwardStarWGraph<span class="token operator">&amp;</span> graph<span class="token punctuation">,</span> Node<span class="token operator">&amp;</span> toExtend<span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">virtual</span> <span class="token keyword">bool</span> <span class="token keyword">operator</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">(</span>ForwardStarWGraph<span class="token operator">&amp;</span> graph<span class="token punctuation">,</span> Node<span class="token operator">&amp;</span> curr<span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">struct</span> <span class="token class-name">Node</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> i<span class="token punctuation">;</span>
+    <span class="token keyword">int</span> from<span class="token punctuation">;</span>
+    <span class="token keyword">int</span> edge<span class="token punctuation">;</span>
+    <span class="token keyword">int</span> totalWight<span class="token punctuation">;</span>
+    vector<span class="token operator">&lt;</span><span class="token keyword">int</span><span class="token operator">&gt;</span> path<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token keyword">int</span> N <span class="token operator">=</span> <span class="token number">20</span><span class="token punctuation">;</span> <span class="token comment">// max vertex conut</span>
+<span class="token keyword">const</span> <span class="token keyword">int</span> M <span class="token operator">=</span> N<span class="token operator">*</span>N<span class="token punctuation">;</span> <span class="token comment">// max edge count</span>
+
+<span class="token keyword">struct</span> <span class="token class-name">ForwardStarWGraph</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> to<span class="token punctuation">[</span>M<span class="token punctuation">]</span><span class="token punctuation">,</span> nxt<span class="token punctuation">[</span>M<span class="token punctuation">]</span><span class="token punctuation">,</span> head<span class="token punctuation">[</span>N<span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> wight<span class="token punctuation">[</span>M<span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> ecnt<span class="token punctuation">;</span>
+    <span class="token comment">// Actual vertex number</span>
+    <span class="token keyword">int</span> n<span class="token punctuation">;</span>
+
+    <span class="token keyword">void</span> <span class="token function">graphInit</span><span class="token punctuation">(</span><span class="token keyword">int</span> nn<span class="token punctuation">,</span> <span class="token keyword">int</span> m<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        ecnt <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+        n <span class="token operator">=</span> nn<span class="token punctuation">;</span>
+        <span class="token function">memset</span><span class="token punctuation">(</span>head<span class="token punctuation">,</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token keyword">sizeof</span><span class="token punctuation">(</span>head<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token comment">// Add an edge, vertex counts from 0</span>
+    <span class="token keyword">void</span> <span class="token function">addEdge</span><span class="token punctuation">(</span><span class="token keyword">int</span> u<span class="token punctuation">,</span> <span class="token keyword">int</span> v<span class="token punctuation">,</span> <span class="token keyword">int</span> w<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        to<span class="token punctuation">[</span>ecnt<span class="token punctuation">]</span> <span class="token operator">=</span> v<span class="token punctuation">;</span>
+        wight<span class="token punctuation">[</span>ecnt<span class="token punctuation">]</span> <span class="token operator">=</span> w<span class="token punctuation">;</span>
+        nxt<span class="token punctuation">[</span>ecnt<span class="token punctuation">]</span> <span class="token operator">=</span> head<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token punctuation">;</span>
+        head<span class="token punctuation">[</span>u<span class="token punctuation">]</span> <span class="token operator">=</span> ecnt<span class="token punctuation">;</span>
+        ecnt<span class="token operator">++</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token comment">// Add an undirectional edge</span>
+    <span class="token keyword">void</span> <span class="token function">addBiEdge</span><span class="token punctuation">(</span><span class="token keyword">int</span> u<span class="token punctuation">,</span> <span class="token keyword">int</span> v<span class="token punctuation">,</span> <span class="token keyword">int</span> w<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        <span class="token function">addEdge</span><span class="token punctuation">(</span>u<span class="token punctuation">,</span> v<span class="token punctuation">,</span> w<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token function">addEdge</span><span class="token punctuation">(</span>v<span class="token punctuation">,</span> u<span class="token punctuation">,</span> w<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">int</span> <span class="token function">wightBetween</span><span class="token punctuation">(</span><span class="token keyword">int</span> a<span class="token punctuation">,</span> <span class="token keyword">int</span> b<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span>a <span class="token operator">==</span> b<span class="token punctuation">)</span>
+            <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> e <span class="token operator">=</span> head<span class="token punctuation">[</span>a<span class="token punctuation">]</span><span class="token punctuation">;</span> e<span class="token operator">!=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> e <span class="token operator">=</span> nxt<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>to<span class="token punctuation">[</span>e<span class="token punctuation">]</span> <span class="token operator">==</span> b<span class="token punctuation">)</span>
+                <span class="token keyword">return</span> wight<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token keyword">return</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">void</span> <span class="token function">bfs</span><span class="token punctuation">(</span>CallbackFunctor<span class="token operator">&amp;</span> func<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        queue<span class="token operator">&lt;</span>Node<span class="token operator">&gt;</span> Q<span class="token punctuation">;</span>
+
+        Node tem<span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>from <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>edge <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>totalWight <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>path<span class="token punctuation">.</span><span class="token function">push_back</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        Q<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>tem<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">while</span><span class="token punctuation">(</span><span class="token operator">!</span>Q<span class="token punctuation">.</span><span class="token function">empty</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            Node t <span class="token operator">=</span> Q<span class="token punctuation">.</span><span class="token function">front</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> Q<span class="token punctuation">.</span><span class="token function">pop</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            <span class="token function">func</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token keyword">this</span><span class="token punctuation">,</span> t<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> e <span class="token operator">=</span> head<span class="token punctuation">[</span>t<span class="token punctuation">.</span>i<span class="token punctuation">]</span><span class="token punctuation">;</span> e<span class="token operator">!=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> e <span class="token operator">=</span> nxt<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>to<span class="token punctuation">[</span>e<span class="token punctuation">]</span> <span class="token operator">==</span> t<span class="token punctuation">.</span>from<span class="token punctuation">)</span>
+                    <span class="token keyword">continue</span><span class="token punctuation">;</span>
+                Node t2<span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>i <span class="token operator">=</span> to<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>from <span class="token operator">=</span> t<span class="token punctuation">.</span>i<span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>edge <span class="token operator">=</span> e<span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>totalWight <span class="token operator">=</span> t<span class="token punctuation">.</span>totalWight <span class="token operator">+</span> wight<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>path <span class="token operator">=</span> t<span class="token punctuation">.</span>path<span class="token punctuation">;</span> t2<span class="token punctuation">.</span>path<span class="token punctuation">.</span><span class="token function">push_back</span><span class="token punctuation">(</span>t2<span class="token punctuation">.</span>i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>func<span class="token punctuation">.</span><span class="token function">shouldExtend</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token keyword">this</span><span class="token punctuation">,</span> t2<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                <span class="token punctuation">{</span>
+                    Q<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>t2<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">void</span> <span class="token function">dfs</span><span class="token punctuation">(</span>CallbackFunctor<span class="token operator">&amp;</span> func<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        stack<span class="token operator">&lt;</span>Node<span class="token operator">&gt;</span> Q<span class="token punctuation">;</span>
+
+        Node tem<span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>from <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>edge <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>totalWight <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+        tem<span class="token punctuation">.</span>path<span class="token punctuation">.</span><span class="token function">push_back</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        Q<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>tem<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">while</span><span class="token punctuation">(</span><span class="token operator">!</span>Q<span class="token punctuation">.</span><span class="token function">empty</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            Node t <span class="token operator">=</span> Q<span class="token punctuation">.</span><span class="token function">top</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> Q<span class="token punctuation">.</span><span class="token function">pop</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            <span class="token function">func</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token keyword">this</span><span class="token punctuation">,</span> t<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> e <span class="token operator">=</span> head<span class="token punctuation">[</span>t<span class="token punctuation">.</span>i<span class="token punctuation">]</span><span class="token punctuation">;</span> e<span class="token operator">!=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> e <span class="token operator">=</span> nxt<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>to<span class="token punctuation">[</span>e<span class="token punctuation">]</span> <span class="token operator">==</span> t<span class="token punctuation">.</span>from<span class="token punctuation">)</span>
+                    <span class="token keyword">continue</span><span class="token punctuation">;</span>
+                Node t2<span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>i <span class="token operator">=</span> to<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>from <span class="token operator">=</span> t<span class="token punctuation">.</span>i<span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>edge <span class="token operator">=</span> e<span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>totalWight <span class="token operator">=</span> t<span class="token punctuation">.</span>totalWight <span class="token operator">+</span> wight<span class="token punctuation">[</span>e<span class="token punctuation">]</span><span class="token punctuation">;</span>
+                t2<span class="token punctuation">.</span>path <span class="token operator">=</span> t<span class="token punctuation">.</span>path<span class="token punctuation">;</span> t2<span class="token punctuation">.</span>path<span class="token punctuation">.</span><span class="token function">push_back</span><span class="token punctuation">(</span>t2<span class="token punctuation">.</span>i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>func<span class="token punctuation">.</span><span class="token function">shouldExtend</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token keyword">this</span><span class="token punctuation">,</span> t2<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                <span class="token punctuation">{</span>
+                    Q<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>t2<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>附带一个测试小程序</p>
+<pre class="line-numbers language-cpp" style="max-height: 30em" data-prismjs-copy-timeout="500" tabindex="0"><code id="d01c4a3f" class="language-cpp" data-prism-hydrate="{&quot;element&quot;:&quot;d01c4a3f&quot;,&quot;language&quot;:&quot;cpp&quot;,&quot;code&quot;:&quot;int n, m;\nForwardStarWGraph g;\n\nstruct Routine : CallbackFunctor\n{\n    virtual bool shouldExtend (ForwardStarWGraph\u0026 graph, Node&amp; toExtend)\n    {\n        return true;\n    }\n\n    virtual bool operator() (ForwardStarWGraph&amp; graph, Node&amp; curr)\n    {\n        cout\u003c<curr.i+1<<endl;\n    }\n};\n\nint main()\n{\n#ifdef ACM_LOCAL\n    freopen(\&quot;input.txt\&quot;, \&quot;r\&quot;, stdin);\n    //freopen(\&quot;output.txt\&quot;, \&quot;w\&quot;, stdout);\n#endif // ACM_LOCAL\n    while(scanf(\&quot;%d %d\&quot;, &amp;n, &amp;m) != EOF)\n    {\n        g.graphInit(n, m);\n        for(int i = 0; i!= m; i++)\n        {\n            int a, b, w;\n            scanf(\&quot;%d%d%d\&quot;, &amp;a, &amp;b, &amp;w);\n            g.addBiEdge(a-1, b-1, w);\n        }\n        Routine routine;\n        g.bfs(routine);\n    }\n\n\n#ifdef ACM_LOCAL\n    printf(\&quot;Used time: %lf\\n\&quot;, clock() / (double) CLOCKS_PER_SEC);\n#endif // ACM_LOCAL\n    return 0;\n}&quot;,&quot;settings&quot;:{},&quot;vars&quot;:{&quot;command-line&quot;:{&quot;complete&quot;:true}},&quot;highlightedCode&quot;:&quot;<span class=\&quot;token keyword\&quot;\u003eint</span> n<span class=\&quot;token punctuation\&quot;>,</span> m<span class=\&quot;token punctuation\&quot;>;</span>\nForwardStarWGraph g<span class=\&quot;token punctuation\&quot;>;</span>\n\n<span class=\&quot;token keyword\&quot;>struct</span> <span class=\&quot;token class-name\&quot;>Routine</span> <span class=\&quot;token operator\&quot;>:</span> <span class=\&quot;token base-clause\&quot;><span class=\&quot;token class-name\&quot;>CallbackFunctor</span></span>\n<span class=\&quot;token punctuation\&quot;>{</span>\n    <span class=\&quot;token keyword\&quot;>virtual</span> <span class=\&quot;token keyword\&quot;>bool</span> <span class=\&quot;token function\&quot;>shouldExtend</span> <span class=\&quot;token punctuation\&quot;>(</span>ForwardStarWGraph<span class=\&quot;token operator\&quot;>&amp;amp;</span> graph<span class=\&quot;token punctuation\&quot;>,</span> Node<span class=\&quot;token operator\&quot;>&amp;amp;</span> toExtend<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        <span class=\&quot;token keyword\&quot;>return</span> <span class=\&quot;token boolean\&quot;>true</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n\n    <span class=\&quot;token keyword\&quot;>virtual</span> <span class=\&quot;token keyword\&quot;>bool</span> <span class=\&quot;token keyword\&quot;>operator</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span> <span class=\&quot;token punctuation\&quot;>(</span>ForwardStarWGraph<span class=\&quot;token operator\&quot;>&amp;amp;</span> graph<span class=\&quot;token punctuation\&quot;>,</span> Node<span class=\&quot;token operator\&quot;>&amp;amp;</span> curr<span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        cout<span class=\&quot;token operator\&quot;>&amp;lt;&amp;lt;</span>curr<span class=\&quot;token punctuation\&quot;>.</span>i<span class=\&quot;token operator\&quot;>+</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token operator\&quot;>&amp;lt;&amp;lt;</span>endl<span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n<span class=\&quot;token punctuation\&quot;>}</span><span class=\&quot;token punctuation\&quot;>;</span>\n\n<span class=\&quot;token keyword\&quot;>int</span> <span class=\&quot;token function\&quot;>main</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span>\n<span class=\&quot;token punctuation\&quot;>{</span>\n<span class=\&quot;token macro property\&quot;><span class=\&quot;token directive-hash\&quot;>#</span><span class=\&quot;token directive keyword\&quot;>ifdef</span> <span class=\&quot;token expression\&quot;>ACM_LOCAL</span></span>\n    <span class=\&quot;token function\&quot;>freopen</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token string\&quot;>\&quot;input.txt\&quot;</span><span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token string\&quot;>\&quot;r\&quot;</span><span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token constant\&quot;>stdin</span><span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token comment\&quot;>//freopen(\&quot;output.txt\&quot;, \&quot;w\&quot;, stdout);</span>\n<span class=\&quot;token macro property\&quot;><span class=\&quot;token directive-hash\&quot;>#</span><span class=\&quot;token directive keyword\&quot;>endif</span> <span class=\&quot;token comment\&quot;>// ACM_LOCAL</span></span>\n    <span class=\&quot;token keyword\&quot;>while</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token function\&quot;>scanf</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token string\&quot;>\&quot;%d %d\&quot;</span><span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token operator\&quot;>&amp;amp;</span>n<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token operator\&quot;>&amp;amp;</span>m<span class=\&quot;token punctuation\&quot;>)</span> <span class=\&quot;token operator\&quot;>!=</span> <span class=\&quot;token constant\&quot;>EOF</span><span class=\&quot;token punctuation\&quot;>)</span>\n    <span class=\&quot;token punctuation\&quot;>{</span>\n        g<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>graphInit</span><span class=\&quot;token punctuation\&quot;>(</span>n<span class=\&quot;token punctuation\&quot;>,</span> m<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n        <span class=\&quot;token keyword\&quot;>for</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>int</span> i <span class=\&quot;token operator\&quot;>=</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span> i<span class=\&quot;token operator\&quot;>!=</span> m<span class=\&quot;token punctuation\&quot;>;</span> i<span class=\&quot;token operator\&quot;>++</span><span class=\&quot;token punctuation\&quot;>)</span>\n        <span class=\&quot;token punctuation\&quot;>{</span>\n            <span class=\&quot;token keyword\&quot;>int</span> a<span class=\&quot;token punctuation\&quot;>,</span> b<span class=\&quot;token punctuation\&quot;>,</span> w<span class=\&quot;token punctuation\&quot;>;</span>\n            <span class=\&quot;token function\&quot;>scanf</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token string\&quot;>\&quot;%d%d%d\&quot;</span><span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token operator\&quot;>&amp;amp;</span>a<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token operator\&quot;>&amp;amp;</span>b<span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token operator\&quot;>&amp;amp;</span>w<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n            g<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>addBiEdge</span><span class=\&quot;token punctuation\&quot;>(</span>a<span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>,</span> b<span class=\&quot;token operator\&quot;>-</span><span class=\&quot;token number\&quot;>1</span><span class=\&quot;token punctuation\&quot;>,</span> w<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n        <span class=\&quot;token punctuation\&quot;>}</span>\n        Routine routine<span class=\&quot;token punctuation\&quot;>;</span>\n        g<span class=\&quot;token punctuation\&quot;>.</span><span class=\&quot;token function\&quot;>bfs</span><span class=\&quot;token punctuation\&quot;>(</span>routine<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n    <span class=\&quot;token punctuation\&quot;>}</span>\n\n\n<span class=\&quot;token macro property\&quot;><span class=\&quot;token directive-hash\&quot;>#</span><span class=\&quot;token directive keyword\&quot;>ifdef</span> <span class=\&quot;token expression\&quot;>ACM_LOCAL</span></span>\n    <span class=\&quot;token function\&quot;>printf</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token string\&quot;>\&quot;Used time: %lf\\n\&quot;</span><span class=\&quot;token punctuation\&quot;>,</span> <span class=\&quot;token function\&quot;>clock</span><span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token punctuation\&quot;>)</span> <span class=\&quot;token operator\&quot;>/</span> <span class=\&quot;token punctuation\&quot;>(</span><span class=\&quot;token keyword\&quot;>double</span><span class=\&quot;token punctuation\&quot;>)</span> CLOCKS_PER_SEC<span class=\&quot;token punctuation\&quot;>)</span><span class=\&quot;token punctuation\&quot;>;</span>\n<span class=\&quot;token macro property\&quot;><span class=\&quot;token directive-hash\&quot;>#</span><span class=\&quot;token directive keyword\&quot;>endif</span> <span class=\&quot;token comment\&quot;>// ACM_LOCAL</span></span>\n    <span class=\&quot;token keyword\&quot;>return</span> <span class=\&quot;token number\&quot;>0</span><span class=\&quot;token punctuation\&quot;>;</span>\n<span class=\&quot;token punctuation\&quot;>}</span>&quot;,&quot;plugins&quot;:{&quot;lineNumbers&quot;:true}}"><span class="token keyword">int</span> n<span class="token punctuation">,</span> m<span class="token punctuation">;</span>
+ForwardStarWGraph g<span class="token punctuation">;</span>
+
+<span class="token keyword">struct</span> <span class="token class-name">Routine</span> <span class="token operator">:</span> <span class="token base-clause"><span class="token class-name">CallbackFunctor</span></span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">virtual</span> <span class="token keyword">bool</span> <span class="token function">shouldExtend</span> <span class="token punctuation">(</span>ForwardStarWGraph<span class="token operator">&amp;</span> graph<span class="token punctuation">,</span> Node<span class="token operator">&amp;</span> toExtend<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">virtual</span> <span class="token keyword">bool</span> <span class="token keyword">operator</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">(</span>ForwardStarWGraph<span class="token operator">&amp;</span> graph<span class="token punctuation">,</span> Node<span class="token operator">&amp;</span> curr<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        cout<span class="token operator">&lt;&lt;</span>curr<span class="token punctuation">.</span>i<span class="token operator">+</span><span class="token number">1</span><span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+<span class="token macro property"><span class="token directive-hash">#</span><span class="token directive keyword">ifdef</span> <span class="token expression">ACM_LOCAL</span></span>
+    <span class="token function">freopen</span><span class="token punctuation">(</span><span class="token string">"input.txt"</span><span class="token punctuation">,</span> <span class="token string">"r"</span><span class="token punctuation">,</span> <span class="token constant">stdin</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token comment">//freopen("output.txt", "w", stdout);</span>
+<span class="token macro property"><span class="token directive-hash">#</span><span class="token directive keyword">endif</span> <span class="token comment">// ACM_LOCAL</span></span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span><span class="token function">scanf</span><span class="token punctuation">(</span><span class="token string">"%d %d"</span><span class="token punctuation">,</span> <span class="token operator">&amp;</span>n<span class="token punctuation">,</span> <span class="token operator">&amp;</span>m<span class="token punctuation">)</span> <span class="token operator">!=</span> <span class="token constant">EOF</span><span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        g<span class="token punctuation">.</span><span class="token function">graphInit</span><span class="token punctuation">(</span>n<span class="token punctuation">,</span> m<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i<span class="token operator">!=</span> m<span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">int</span> a<span class="token punctuation">,</span> b<span class="token punctuation">,</span> w<span class="token punctuation">;</span>
+            <span class="token function">scanf</span><span class="token punctuation">(</span><span class="token string">"%d%d%d"</span><span class="token punctuation">,</span> <span class="token operator">&amp;</span>a<span class="token punctuation">,</span> <span class="token operator">&amp;</span>b<span class="token punctuation">,</span> <span class="token operator">&amp;</span>w<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            g<span class="token punctuation">.</span><span class="token function">addBiEdge</span><span class="token punctuation">(</span>a<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span> b<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span> w<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        Routine routine<span class="token punctuation">;</span>
+        g<span class="token punctuation">.</span><span class="token function">bfs</span><span class="token punctuation">(</span>routine<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+
+<span class="token macro property"><span class="token directive-hash">#</span><span class="token directive keyword">ifdef</span> <span class="token expression">ACM_LOCAL</span></span>
+    <span class="token function">printf</span><span class="token punctuation">(</span><span class="token string">"Used time: %lf\n"</span><span class="token punctuation">,</span> <span class="token function">clock</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span><span class="token keyword">double</span><span class="token punctuation">)</span> CLOCKS_PER_SEC<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token macro property"><span class="token directive-hash">#</span><span class="token directive keyword">endif</span> <span class="token comment">// ACM_LOCAL</span></span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>Post author:  </strong>Peifeng Yu
+  </li>
+  <li class="post-copyright-link">
+      <strong>Post link: </strong>
+      <a href="https://unlimited-code.works/blog/2013/12/22/weighted-graph-template/" title="带权图模板">https://unlimited-code.works/blog/2013/12/22/weighted-graph-template/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>Copyright Notice:  </strong>All articles in this blog are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> unless stating additionally.
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/acm/" rel="tag"># ACM</a>
+              <a href="/tags/dfs/" rel="tag"># DFS</a>
+              <a href="/tags/bfs/" rel="tag"># BFS</a>
+              <a href="/tags/forwardstar/" rel="tag"># ForwardStar</a>
+              <a href="/tags/functor/" rel="tag"># Functor</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/blog/2013/02/16/usaco-3-1-4/" rel="prev" title="USACO 3.1.4 Shaping Regions">
+                  <i class="fa fa-angle-left"></i> USACO 3.1.4 Shaping Regions
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/blog/2013/12/23/njupt-1362/" rel="next" title="NJUPT 1362 汽车加油行驶问题">
+                  NJUPT 1362 汽车加油行驶问题 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2015 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Peifeng Yu</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"unlimitedcodeworks","count":true,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+<script src="/assets/theme/main.js"></script>
+
+<!-- hexo injector body_end start -->
+<script src="/assets/prism-bundle.js"></script>
+<script src="/assets/prism-plus.js" data-pjax=""></script>
+<!-- hexo injector body_end end --></body>
+</html>
