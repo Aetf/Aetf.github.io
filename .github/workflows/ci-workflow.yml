@@ -1,8 +1,7 @@
 name: Hexo Site CI
 
 # Builds every pull request to develop. A push to develop builds the site
-# once, and that one build is what the built branch and the rsync deploy
-# both receive.
+# once, and that one build is what publish writes to the built branch.
 on:
   push:
     branches: [ develop ]
@@ -145,9 +144,13 @@ jobs:
 
   # The rsync deploy to the VPS, sending the build job's site: hexo deploy
   # generates only where public/ is absent.
+  #
+  # The job does not run: the cluster serves the site, from the built branch
+  # that publish writes. The VPS keeps the tree of its last deploy, and the
+  # cache purge, a step of this job, does not run either.
   deploy:
     needs: [build]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
