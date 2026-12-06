@@ -62,14 +62,18 @@ jobs:
       run: tools/link_check.sh
 
     # The generated public/ whole, hidden files included: the bytes every
-    # later job of the run sends.
+    # later job of the run sends. It travels as one tar archive because the
+    # artifact store refuses some file names the site carries (a colon, among
+    # others), and a name inside the archive is no name the store sees.
+    - name: Archive the site
+      if: ${{ github.event_name == 'push' }}
+      run: tar -cf "$RUNNER_TEMP/site.tar" -C public .
     - name: Upload the site
       if: ${{ github.event_name == 'push' }}
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: site
-        path: public/
-        include-hidden-files: true
+        path: ${{ runner.temp }}/site.tar
         if-no-files-found: error
         retention-days: 1
 
@@ -90,7 +94,11 @@ jobs:
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: site
-        path: ${{ runner.temp }}/site
+        path: ${{ runner.temp }}/artifact
+    - name: Unpack the site
+      run: |
+        mkdir "$RUNNER_TEMP/site"
+        tar -xf "$RUNNER_TEMP/artifact/site.tar" -C "$RUNNER_TEMP/site"
 
     - name: Commit the site onto the built branch
       env:
@@ -101,8 +109,8 @@ jobs:
         RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
       run: |
         set -euo pipefail
-        # The artifact is the work tree as it stands; the repository lives
-        # beside it, so the tree holds nothing but the site.
+        # The unpacked site is the work tree as it stands; the repository
+        # lives beside it, so the tree holds nothing but the site.
         export GIT_DIR="$RUNNER_TEMP/built.git" GIT_WORK_TREE="$RUNNER_TEMP/site"
         git init -q
         git symbolic-ref HEAD "refs/heads/$BRANCH"
@@ -163,7 +171,11 @@ jobs:
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: site
-        path: public
+        path: ${{ runner.temp }}/artifact
+    - name: Unpack the site
+      run: |
+        mkdir public
+        tar -xf "$RUNNER_TEMP/artifact/site.tar" -C public
 
     - name: Setup SSH
       env:
