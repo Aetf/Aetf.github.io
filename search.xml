@@ -2319,6 +2319,168 @@ BTW，发现现在碰到暴力的题都有点儿不敢做了。。= =
       </tags>
   </entry>
   <entry>
+    <title>USACO 2.4.1 The Tamworth Two</title>
+    <url>/blog/2013/02/05/usaco-2-4-1/</url>
+    <content><![CDATA[牛和农夫按照固定的走法在10x10的地图中走，每分钟走一步，求经过几分钟相遇。永远不能相遇输出0。
+
+纯模拟的题。
+
+判断永远不能相遇的方法是如果遇到了一个先前的状态，那么肯定存在循环，必定不能相遇。
+
+程序中把状态表示为牛和农夫的位置以及面向的方向，通过map判断是否遇到重复状态，因为map中不存在的键会有默认值，对于bool来说就是false。
+
+一点点空间的优化是地图只用存一份，牛和农夫不显示在地图上，尽通过状态里的点间接表示。
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: ttwo
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<map>
+using namespace std;
+
+const int N = 10;
+enum direction {NORTH, EAST, SOUTH, WEST};
+
+struct point
+{
+    int x, y;
+    point(int xx= 0, int yy = 0) :x(xx), y(yy) {}
+    void set(int xx, int yy)
+    {
+        x = xx;
+        y = yy;
+    }
+    bool operator==(const point& pt) const
+    {
+        return x == pt.x && y == pt.y;
+    }
+};
+
+struct state
+{
+    int d[2];
+    point pt[2];
+    state() { d[0] = d[1] = NORTH; }
+
+    bool operator<(const state& s) const
+    {
+        return memcmp(this, &s, sizeof(state)) < 0;
+    }
+};
+
+map<state, bool> h;
+char pane[N][N];
+
+inline bool inRange(point pt)
+{
+    return pt.x >= 0
+            && pt.x < 10
+            && pt.y >= 0
+            && pt.y < 10;
+}
+
+bool met(const state& s)
+{
+    return s.pt[0] == s.pt[1];
+}
+
+void next(state& s)
+{
+    point npt[2];
+
+    for(int i = 0; i!= 2; i++)
+    {
+        switch(s.d[i])
+        {
+        case NORTH:
+            npt[i].set(s.pt[i].x - 1, s.pt[i].y);
+            break;
+        case EAST:
+            npt[i].set(s.pt[i].x, s.pt[i].y + 1);
+            break;
+        case SOUTH:
+            npt[i].set(s.pt[i].x + 1, s.pt[i].y);
+            break;
+        case WEST:
+            npt[i].set(s.pt[i].x, s.pt[i].y - 1);
+            break;
+        }
+
+        if(inRange(npt[i])
+            && pane[npt[i].x][npt[i].y] != '*')
+        {
+            s.pt[i] = npt[i];
+        }
+        else
+        {
+            s.d[i] += 1;
+            s.d[i] %= 4;
+        }
+    }
+}
+
+int main(int argc, char *argv[])
+{
+    freopen("ttwo.in", "r", stdin);
+#ifndef USACO
+    freopen("ttwo.out", "w", stdout);
+#endif // USACO
+
+    state s;
+
+    for(int i = 0; i!= N; i++)
+        for(int j = 0; j!= N; j++)
+    {
+        scanf("%c", &pane[i][j]);
+        if(pane[i][j] == '\n')
+            scanf("%c", &pane[i][j]);
+
+        if(pane[i][j] == 'F'
+            || pane[i][j] == 'C')
+            {
+                int t = (pane[i][j] - 'C' == 0 ? 0 : 1);
+                s.pt[t].set(i, j);
+                pane[i][j] = '.';
+            }
+    }
+
+    int minute = 0;
+    h[s] = true;
+    while(!met(s))
+    {
+        next(s);
+        if(h[s])
+        {
+            printf("0\n");
+            return 0;
+        }
+
+        h[s] = true;
+        minute++;
+    }
+
+    printf("%d\n", minute);
+
+    return 0;
+}
+```
+
+BTW，纯模拟真心考验细心程度= =。。。。
+]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>USACO 2.4.2 Overfencing</title>
     <url>/blog/2013/02/15/usaco-2-4-2/</url>
     <content><![CDATA[题意是给你一个迷宫，有两个出口，找出最长的从迷宫内任意一点到出口的最短距离。
@@ -2524,498 +2686,6 @@ int main(int argc, char *argv[])
       </tags>
   </entry>
   <entry>
-    <title>USACO 2.4.1 The Tamworth Two</title>
-    <url>/blog/2013/02/05/usaco-2-4-1/</url>
-    <content><![CDATA[牛和农夫按照固定的走法在10x10的地图中走，每分钟走一步，求经过几分钟相遇。永远不能相遇输出0。
-
-纯模拟的题。
-
-判断永远不能相遇的方法是如果遇到了一个先前的状态，那么肯定存在循环，必定不能相遇。
-
-程序中把状态表示为牛和农夫的位置以及面向的方向，通过map判断是否遇到重复状态，因为map中不存在的键会有默认值，对于bool来说就是false。
-
-一点点空间的优化是地图只用存一份，牛和农夫不显示在地图上，尽通过状态里的点间接表示。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: ttwo
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<map>
-using namespace std;
-
-const int N = 10;
-enum direction {NORTH, EAST, SOUTH, WEST};
-
-struct point
-{
-    int x, y;
-    point(int xx= 0, int yy = 0) :x(xx), y(yy) {}
-    void set(int xx, int yy)
-    {
-        x = xx;
-        y = yy;
-    }
-    bool operator==(const point& pt) const
-    {
-        return x == pt.x && y == pt.y;
-    }
-};
-
-struct state
-{
-    int d[2];
-    point pt[2];
-    state() { d[0] = d[1] = NORTH; }
-
-    bool operator<(const state& s) const
-    {
-        return memcmp(this, &s, sizeof(state)) < 0;
-    }
-};
-
-map<state, bool> h;
-char pane[N][N];
-
-inline bool inRange(point pt)
-{
-    return pt.x >= 0
-            && pt.x < 10
-            && pt.y >= 0
-            && pt.y < 10;
-}
-
-bool met(const state& s)
-{
-    return s.pt[0] == s.pt[1];
-}
-
-void next(state& s)
-{
-    point npt[2];
-
-    for(int i = 0; i!= 2; i++)
-    {
-        switch(s.d[i])
-        {
-        case NORTH:
-            npt[i].set(s.pt[i].x - 1, s.pt[i].y);
-            break;
-        case EAST:
-            npt[i].set(s.pt[i].x, s.pt[i].y + 1);
-            break;
-        case SOUTH:
-            npt[i].set(s.pt[i].x + 1, s.pt[i].y);
-            break;
-        case WEST:
-            npt[i].set(s.pt[i].x, s.pt[i].y - 1);
-            break;
-        }
-
-        if(inRange(npt[i])
-            && pane[npt[i].x][npt[i].y] != '*')
-        {
-            s.pt[i] = npt[i];
-        }
-        else
-        {
-            s.d[i] += 1;
-            s.d[i] %= 4;
-        }
-    }
-}
-
-int main(int argc, char *argv[])
-{
-    freopen("ttwo.in", "r", stdin);
-#ifndef USACO
-    freopen("ttwo.out", "w", stdout);
-#endif // USACO
-
-    state s;
-
-    for(int i = 0; i!= N; i++)
-        for(int j = 0; j!= N; j++)
-    {
-        scanf("%c", &pane[i][j]);
-        if(pane[i][j] == '\n')
-            scanf("%c", &pane[i][j]);
-
-        if(pane[i][j] == 'F'
-            || pane[i][j] == 'C')
-            {
-                int t = (pane[i][j] - 'C' == 0 ? 0 : 1);
-                s.pt[t].set(i, j);
-                pane[i][j] = '.';
-            }
-    }
-
-    int minute = 0;
-    h[s] = true;
-    while(!met(s))
-    {
-        next(s);
-        if(h[s])
-        {
-            printf("0\n");
-            return 0;
-        }
-
-        h[s] = true;
-        minute++;
-    }
-
-    printf("%d\n", minute);
-
-    return 0;
-}
-```
-
-BTW，纯模拟真心考验细心程度= =。。。。
-]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 2.4.3 Cow Tours</title>
-    <url>/blog/2013/02/15/usaco-2-4-3/</url>
-    <content><![CDATA[
-floyd + dfs染色。
-
-重点是添加新的边之后的field的直径等于
-
-1.原来两个field的直径
-2.新的边长加从它的两个端点可以延伸的最大长度
-
-这其中的最大值。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: cowtour
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-#include<vector>
-#include<cmath>
-using namespace std;
-const int N = 150;
-const double DINF = 1e30;
-
-struct Point
-{
-    int x, y;
-} pes[N];
-
-int adj[N][N];
-int color[N];
-
-double dis[N][N];
-double maxDis[N];
-double dia[N];
-int n;
-
-void floodfill(int cur, int tag)
-{
-    color[cur] = tag;
-    for(int i = 0; i!= n; i++)
-    {
-        if(adj[cur][i] && color[i] == -1)
-        {
-            floodfill(i, tag);
-        }
-    }
-}
-
-int find_component()
-{
-    int cnt = 0;
-    for(int i = 0; i < n; i++)
-        if(color[i] == -1)
-            floodfill(i, cnt++);
-    return cnt;
-}
-
-double dist(int a, int b)
-{
-    if(!adj[a][b])
-        return DINF;
-
-    return sqrt((pes[a].x - pes[b].x) * (pes[a].x - pes[b].x)
-                + (pes[a].y - pes[b].y) * (pes[a].y - pes[b].y));
-}
-
-void floyd()
-{
-    for(int i = 0; i!= n; i++)
-        for(int j = 0; j!= n; j++)
-            dis[i][j] = dist(i, j);
-
-    for(int k = 0; k!= n; k++)
-        for(int i = 0; i!= n; i++)
-            for(int j = 0; j!= n; j++)
-                dis[i][j] = min(dis[i][j], dis[i][k] + dis[k][j]);
-}
-
-int main(int argc, char *argv[])
-{
-#ifdef ACM
-    freopen("in", "r", stdin);
-#else
-    freopen("cowtour.in", "r", stdin);
-    freopen("cowtour.out", "w", stdout);
-#endif // ACM
-
-    scanf("%d\n", &n);
-    for(int i = 0; i!= n; i++)
-    {
-        scanf("%d %d\n", &pes[i].x, &pes[i].y);
-    }
-    for(int i = 0; i!= n; i++)
-    {
-        char line[N + 1];
-        gets(line);
-        for(int j = 0; j!= n; j++)
-        {
-            adj[i][j] = (line[j] == '0'? 0 : 1);
-
-            dis[i][j] = dist(i, j);
-
-        }
-    }
-
-    memset(color, -1, sizeof(color));
-    int ncom = find_component();
-    floyd();
-
-    for(int i = 0; i!= ncom; i++)
-        dia[i] = 0;
-
-    for(int i = 0; i!= n; i++)
-    {
-        maxDis[i] = 0;
-        for(int j = 0; j!= n; j++)
-        {
-            if(i!= j && color[i] == color[j])
-            {
-                maxDis[i] = max(maxDis[i], dis[i][j]);
-            }
-        }
-
-        dia[color[i]] = max(dia[color[i]], maxDis[i]);
-    }
-
-    double diameter = DINF;
-    for(int i = 0; i!= n; i++)
-        for(int j = 0; j!= n; j++)
-    {
-        if(color[i] == color[j])
-            continue;
-
-        double d1 = 0;
-        double d2 = 0;
-        for(int k = 0; k!= n; k++)
-        {
-            if(i != k && color[i] == color[k])
-                d1 = max(d1, dis[i][k]);
-
-            if(j != k && color[j] == color[k])
-                d2 = max(d2, dis[j][k]);
-        }
-
-        double dist = sqrt( (pes[i].x - pes[j].x) * (pes[i].x - pes[j].x)
-                           + (pes[i].y - pes[j].y) * (pes[i].y - pes[j].y) );
-
-        diameter = min(diameter,
-                       max(dist + d1 + d2,
-                           max(dia[color[i]], dia[color[j]])));
-    }
-
-    printf("%.6lf\n", diameter);
-
-    return 0;
-}
-```
-
-BTW，对复杂代码的掌控能力还是不够。。虽然这道题有了完整思路，但是写不出完整的代码，最后还是参考了题解才写完...]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-        <tag>DFS</tag>
-        <tag>Floyd</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 3.1.1 Agri-Net</title>
-    <url>/blog/2013/02/15/usaco-3-1-1/</url>
-    <content><![CDATA[
-标准的最小生成树，用了Kruskal算法，写了一个可以以后用的并查集类。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: agrinet
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-#include<vector>
-#include<cmath>
-using namespace std;
-const int MAXDIS = 100000 + 10;
-const int N = 100;
-const int M = N * (N - 1) / 2;
-
-int n, m;
-int e;
-int u[M], v[M], w[M];
-
-int wr[M];
-
-void initGraph()
-{
-    e = 0;
-}
-
-void addEdge(int x, int y, int cost)
-{
-    u[e] = x;
-    v[e] = y;
-    w[e++] = cost;
-}
-
-class UnionFind
-{
-    int n;
-    int fa[N];
-    int r[N];
-
-public:
-    UnionFind(int nn)
-        : n(nn)
-    {
-        init();
-    }
-
-    void init()
-    {
-        memset(r, 0, sizeof(r));
-        for(int i = 0; i!= n; i++)
-            fa[i] = i;
-    }
-
-    int Find(int x)
-    {
-        if(x != fa[x])
-        {
-            fa[x] = Find(fa[x]);
-        }
-        return fa[x];
-    }
-
-    void Union(int x, int y)
-    {
-        Link(Find(x), Find(y));
-    }
-private:
-    void Link(int x, int y)
-    {
-        if(r[x] > r[y])
-        {
-            fa[y] = x;
-        }
-        else
-        {
-            fa[x] = y;
-            if(r[x] == r[y])
-                r[y]++;
-        }
-    }
-};
-
-bool cmp(int a, int b)
-{
-    return w[a] < w[b];
-}
-
-int kruskal()
-{
-    UnionFind uf(n);
-    for(int i = 0; i!= m; i++)
-        wr[i] = i;
-    int ret = 0;
-
-    sort(wr, wr+m, cmp);
-
-    for(int i = 0; i!= m; i++)
-    {
-        int ed = wr[i];
-        if(uf.Find(u[ed]) != uf.Find(v[ed]))
-        {
-            ret += w[ed];
-            uf.Union(u[ed], v[ed]);
-        }
-    }
-
-    return ret;
-}
-
-int main(int argc, char *argv[])
-{
-#ifdef ACM
-    freopen("in", "r", stdin);
-#else
-    freopen("agrinet.in", "r", stdin);
-    freopen("agrinet.out", "w", stdout);
-#endif // ACM
-
-    scanf("%d", &n);
-    m = n * (n - 1) / 2;
-    for(int i = 0; i!= n; i++)
-        for(int j = 0; j!= n; j++)
-        {
-            int t;
-            scanf("%d", &t);
-            if(i > j)
-                addEdge(i, j, t);
-        }
-
-    printf("%d\n", kruskal());
-
-    return 0;
-}
-```]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>Union-Find</tag>
-        <tag>USACO</tag>
-        <tag>MST</tag>
-        <tag>Kruskal</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>USACO 2.4.4 Bessie Come Home</title>
     <url>/blog/2013/02/15/usaco-2-4-4/</url>
     <content><![CDATA[
@@ -3197,6 +2867,182 @@ int main(int argc, char *argv[])
       </tags>
   </entry>
   <entry>
+    <title>USACO 2.4.3 Cow Tours</title>
+    <url>/blog/2013/02/15/usaco-2-4-3/</url>
+    <content><![CDATA[
+floyd + dfs染色。
+
+重点是添加新的边之后的field的直径等于
+
+1.原来两个field的直径
+2.新的边长加从它的两个端点可以延伸的最大长度
+
+这其中的最大值。
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: cowtour
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+#include<vector>
+#include<cmath>
+using namespace std;
+const int N = 150;
+const double DINF = 1e30;
+
+struct Point
+{
+    int x, y;
+} pes[N];
+
+int adj[N][N];
+int color[N];
+
+double dis[N][N];
+double maxDis[N];
+double dia[N];
+int n;
+
+void floodfill(int cur, int tag)
+{
+    color[cur] = tag;
+    for(int i = 0; i!= n; i++)
+    {
+        if(adj[cur][i] && color[i] == -1)
+        {
+            floodfill(i, tag);
+        }
+    }
+}
+
+int find_component()
+{
+    int cnt = 0;
+    for(int i = 0; i < n; i++)
+        if(color[i] == -1)
+            floodfill(i, cnt++);
+    return cnt;
+}
+
+double dist(int a, int b)
+{
+    if(!adj[a][b])
+        return DINF;
+
+    return sqrt((pes[a].x - pes[b].x) * (pes[a].x - pes[b].x)
+                + (pes[a].y - pes[b].y) * (pes[a].y - pes[b].y));
+}
+
+void floyd()
+{
+    for(int i = 0; i!= n; i++)
+        for(int j = 0; j!= n; j++)
+            dis[i][j] = dist(i, j);
+
+    for(int k = 0; k!= n; k++)
+        for(int i = 0; i!= n; i++)
+            for(int j = 0; j!= n; j++)
+                dis[i][j] = min(dis[i][j], dis[i][k] + dis[k][j]);
+}
+
+int main(int argc, char *argv[])
+{
+#ifdef ACM
+    freopen("in", "r", stdin);
+#else
+    freopen("cowtour.in", "r", stdin);
+    freopen("cowtour.out", "w", stdout);
+#endif // ACM
+
+    scanf("%d\n", &n);
+    for(int i = 0; i!= n; i++)
+    {
+        scanf("%d %d\n", &pes[i].x, &pes[i].y);
+    }
+    for(int i = 0; i!= n; i++)
+    {
+        char line[N + 1];
+        gets(line);
+        for(int j = 0; j!= n; j++)
+        {
+            adj[i][j] = (line[j] == '0'? 0 : 1);
+
+            dis[i][j] = dist(i, j);
+
+        }
+    }
+
+    memset(color, -1, sizeof(color));
+    int ncom = find_component();
+    floyd();
+
+    for(int i = 0; i!= ncom; i++)
+        dia[i] = 0;
+
+    for(int i = 0; i!= n; i++)
+    {
+        maxDis[i] = 0;
+        for(int j = 0; j!= n; j++)
+        {
+            if(i!= j && color[i] == color[j])
+            {
+                maxDis[i] = max(maxDis[i], dis[i][j]);
+            }
+        }
+
+        dia[color[i]] = max(dia[color[i]], maxDis[i]);
+    }
+
+    double diameter = DINF;
+    for(int i = 0; i!= n; i++)
+        for(int j = 0; j!= n; j++)
+    {
+        if(color[i] == color[j])
+            continue;
+
+        double d1 = 0;
+        double d2 = 0;
+        for(int k = 0; k!= n; k++)
+        {
+            if(i != k && color[i] == color[k])
+                d1 = max(d1, dis[i][k]);
+
+            if(j != k && color[j] == color[k])
+                d2 = max(d2, dis[j][k]);
+        }
+
+        double dist = sqrt( (pes[i].x - pes[j].x) * (pes[i].x - pes[j].x)
+                           + (pes[i].y - pes[j].y) * (pes[i].y - pes[j].y) );
+
+        diameter = min(diameter,
+                       max(dist + d1 + d2,
+                           max(dia[color[i]], dia[color[j]])));
+    }
+
+    printf("%.6lf\n", diameter);
+
+    return 0;
+}
+```
+
+BTW，对复杂代码的掌控能力还是不够。。虽然这道题有了完整思路，但是写不出完整的代码，最后还是参考了题解才写完...]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+        <tag>DFS</tag>
+        <tag>Floyd</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>USACO 3.1.4 Shaping Regions</title>
     <url>/blog/2013/02/16/usaco-3-1-4/</url>
     <content><![CDATA[
@@ -3358,6 +3204,160 @@ BTW, 果然学新的算法就要跟着代码一行一行调试～虽然感觉上
         <tag>ACM</tag>
         <tag>Rect-Cutting</tag>
         <tag>USACO</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>USACO 3.1.1 Agri-Net</title>
+    <url>/blog/2013/02/15/usaco-3-1-1/</url>
+    <content><![CDATA[
+标准的最小生成树，用了Kruskal算法，写了一个可以以后用的并查集类。
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: agrinet
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+#include<vector>
+#include<cmath>
+using namespace std;
+const int MAXDIS = 100000 + 10;
+const int N = 100;
+const int M = N * (N - 1) / 2;
+
+int n, m;
+int e;
+int u[M], v[M], w[M];
+
+int wr[M];
+
+void initGraph()
+{
+    e = 0;
+}
+
+void addEdge(int x, int y, int cost)
+{
+    u[e] = x;
+    v[e] = y;
+    w[e++] = cost;
+}
+
+class UnionFind
+{
+    int n;
+    int fa[N];
+    int r[N];
+
+public:
+    UnionFind(int nn)
+        : n(nn)
+    {
+        init();
+    }
+
+    void init()
+    {
+        memset(r, 0, sizeof(r));
+        for(int i = 0; i!= n; i++)
+            fa[i] = i;
+    }
+
+    int Find(int x)
+    {
+        if(x != fa[x])
+        {
+            fa[x] = Find(fa[x]);
+        }
+        return fa[x];
+    }
+
+    void Union(int x, int y)
+    {
+        Link(Find(x), Find(y));
+    }
+private:
+    void Link(int x, int y)
+    {
+        if(r[x] > r[y])
+        {
+            fa[y] = x;
+        }
+        else
+        {
+            fa[x] = y;
+            if(r[x] == r[y])
+                r[y]++;
+        }
+    }
+};
+
+bool cmp(int a, int b)
+{
+    return w[a] < w[b];
+}
+
+int kruskal()
+{
+    UnionFind uf(n);
+    for(int i = 0; i!= m; i++)
+        wr[i] = i;
+    int ret = 0;
+
+    sort(wr, wr+m, cmp);
+
+    for(int i = 0; i!= m; i++)
+    {
+        int ed = wr[i];
+        if(uf.Find(u[ed]) != uf.Find(v[ed]))
+        {
+            ret += w[ed];
+            uf.Union(u[ed], v[ed]);
+        }
+    }
+
+    return ret;
+}
+
+int main(int argc, char *argv[])
+{
+#ifdef ACM
+    freopen("in", "r", stdin);
+#else
+    freopen("agrinet.in", "r", stdin);
+    freopen("agrinet.out", "w", stdout);
+#endif // ACM
+
+    scanf("%d", &n);
+    m = n * (n - 1) / 2;
+    for(int i = 0; i!= n; i++)
+        for(int j = 0; j!= n; j++)
+        {
+            int t;
+            scanf("%d", &t);
+            if(i > j)
+                addEdge(i, j, t);
+        }
+
+    printf("%d\n", kruskal());
+
+    return 0;
+}
+```]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>Union-Find</tag>
+        <tag>USACO</tag>
+        <tag>MST</tag>
+        <tag>Kruskal</tag>
       </tags>
   </entry>
   <entry>
