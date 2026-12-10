@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# linkcheck, pinned by its release and the SHA-256 of that release's linux-x64
+# archive. Renovate bumps the two together (customManagers in renovate.json).
+LINKCHECK_VERSION=3.0.0
+LINKCHECK_SHA256=817629c7077cea9bef4b9d66d5b8d029575e103da3fea9c49d55b45083a8e786
+
 TEMPDIR=$(mktemp -d)
 
 # make sure all children are killed
@@ -16,10 +21,13 @@ echo '::group::Waiting server'
 npm run serve &
 NODE_PID=$!
 
-# download linkcheck while the server starting
-RELEASE_DATA=$(curl -s https://api.github.com/repos/filiph/linkcheck/releases/latest)
-LINKCHECK_TAR_XZ=$(printf "%s" "$RELEASE_DATA" | jq -r '.assets | map(select(.name | test("linux.*x64")))[0].browser_download_url')
-curl -sJL "$LINKCHECK_TAR_XZ" | tar -C "$TEMPDIR" -xz
+# download linkcheck while the server starts, and unpack it only once the
+# archive's checksum matches the pin
+LINKCHECK_ARCHIVE=$TEMPDIR/linkcheck.tar.gz
+curl -fsSL -o "$LINKCHECK_ARCHIVE" \
+    "https://github.com/filiph/linkcheck/releases/download/$LINKCHECK_VERSION/linkcheck-$LINKCHECK_VERSION-linux-x64.tar.gz"
+echo "$LINKCHECK_SHA256  $LINKCHECK_ARCHIVE" | sha256sum --check --quiet
+tar -C "$TEMPDIR" -xzf "$LINKCHECK_ARCHIVE"
 LINKCHECK=$TEMPDIR/linkcheck/linkcheck
 
 timeout 15 bash -c 'until echo > /dev/tcp/localhost/4000; do sleep 0.5; done' 2>/dev/null
