@@ -26,6 +26,7 @@
     "hexo-clean-css": "^2.0.0",
     "hexo-excerpt": "^1.1.6",
     "hexo-filter-responsive-images": "^1.7.0",
+    "hexo-front-matter": "^4.2.1",
     "hexo-fs": "^5.0.1",
     "hexo-generator-alias": "^1.0.0",
     "hexo-generator-archive": "^2.0.0",
