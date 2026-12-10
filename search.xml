@@ -1,79 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
-    <title>Build KDevelop Against Custom KDevPlatform</title>
-    <url>/blog/2016/08/03/build-kdevelop-against-custom-kdevplatform/</url>
-    <content><![CDATA[
-{% note info %}
-2018.3.20:
-Now KDevPlatform repo is merged into the KDevelop repo, and there is no need to go through the steps mentioned in this post to get things working.
-However, the [last section](#run-newly-built-kdevelop) still applies in order to not load plugins from the system-wide KDevelop installation.
-{% endnote %}
-
-KDevelop is tightly coupled with KDevPlatform and from time to time you need to hack them both when developing. But then without caution, you'll link against the system bundled KDevPlatform libraries and spend the whole day trying to find out why the hall the code you wrote didn't have any effects.
-
-That's annoying and here's how to make sure you are linking to the right copy.
-
-#### Compile & Install KDevPlatform
-Your awesome super hacked KDevPlatform need to be compiled and installed to somewhere first, say `~/stage`. Don't install it to any standard path like `/usr` or `/usr/local` just to avoid messing with the rest of the system. As a rule of thumb, if you need sudo privilege when doing `make install`, then you probably should consider somewhere else.
-
-```bash preset=shell
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=~/stage ..
-make install
-```
-
-This should give you bunch of files in `~/stage`, like `bin`, `include`, `lib64` and `share`, somewhat similar to your system root.
-
-#### Compile & Install KDevelop
-cmake makes life easier by its `find_package` mechanism that automatically find required libraries for you. But sometime you need more control over that.
-
-What `find_package` actually does is to find a cmake file provided by the library you required that can configure itself. (read the [doc](https://cmake.org/cmake/help/latest/command/find_package.html) if you are interested in the exact detailed procedure). In our case, the files are:
-
-```bash preset=shell output=2-7
-tree ~/stage/lib64/cmake/KDevPlatform
-~/stage/lib64/cmake/KDevPlatform
-├── KDevPlatformConfig.cmake
-├── KDevPlatformConfigVersion.cmake
-├── KDevPlatformMacros.cmake
-├── KDevPlatformTargets.cmake
-└── KDevPlatformTargets-debug.cmake
-```
-
-We just need a way to tell cmake where they are by appending that path to `CMAKE_PREFIX_PATH` when configuring KDevelop.
-
-```bash preset=shell output=3-5
-mkdir build && cd build
-cmake -DCMAKE_PREFIX_PATH=~/stage/lib64/cmake \
-                         -DCMAKE_BUILD_TYPE=Debug \
-                         -DCMAKE_INSTALL_PREFIX=~/stage \
-                         ..
-make install
-```
-
-This way cmake will find your newly built KDevPlatform.
-
-__Hint__: you can locally change KDevPlatform version to a higher number than the one in the system and modify KDevelop to require at least that number. Then you can be sure that you are building against the custom build of KDevPlatform.
-
-#### Run Newly Built KDevelop
-In order to run KDevelop built this way, you have to specify various paths so that system can load correct version of dynamic libraries and kdevelop itself can find its data in correct place.
-
-```bash preset=shell output=2-4
-env QT_PLUGIN_PATH=~/stage/lib64/plugins \
-                       LD_LIBRARY_PATH=~/stage/lib64 \
-                       XDG_DATA_DIRS=~/stage/share:$XDG_DATA_DIRS \
-                       ~/stage/bin/kdevelop
-```
-]]></content>
-      <tags>
-        <tag>c++</tag>
-        <tag>KDE</tag>
-        <tag>KDevelop</tag>
-        <tag>OpenSource</tag>
-        <tag>cmake</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>A really complex markdown test</title>
     <url>/blog/1970/11/18/complex-md-test/</url>
     <content><![CDATA[
@@ -1019,494 +946,429 @@ Markdown provides backslash escapes for the following characters:
       </tags>
   </entry>
   <entry>
-    <title>全站启用HTTPS兼第一篇非测试文章</title>
-    <url>/blog/2015/12/08/full-https-now/</url>
-    <content><![CDATA[* 虽然一直在准备，然而没想到第一篇正式的文章会是这样呢(苦笑)。
-* 从买下域名开始，差不多已经一年了。
-    - 中间因为毕业设计还有出国，这件事就搁置了
-    - 最近受到[朋友](http://silentming.net/)刺激才重新开始准备
-        + 说起来友链部分也没有做呢
-* 果然开博客不是一件容易的事情
-    - 域名的调整
-        + 从Namecheap迁移到Cloudflare想要至少部分使用HTTPS
-        + 再从Cloudflare迁移回来，因为Cloudflare没法用自定义邮件服务，我的IP又正好处于黑名单不能自己搭邮件服务器
-    - 服务器的调整
-        + 通过[Let‘s encrypt](https://letsencrypt.org/)获得SSL证书，启用全站HTTPS (终于说到题目)
-        + 从Github Page转移到自己的服务器上，也是为了Let's encrypt的认证方便
-        + 也许以后还会重新转移到Cloudflare，毕竟自己的小服务器各地访问速度应该还是不如CDN加速的好
-    - 主题的修改
-        + 找到符合心意的主题不容易
-        + 现在的主题经过大幅度修改后还算可以(自认为)，最近真是前端技能猛长
-        + 目前主题还不完善，搜索功能导航栏等等还在建设中，以后有机会再完成吧
-        + 还是尽快开始写点儿东西会比较好
-    - i18n的处理现在还不完善
-        + 现在还是有点儿纠结究竟是做中文，英文还是两者
-        + 这个问题也是日后再处理吧，TODO列表永远在变长也是无可奈何不是么
-* 关于文章
-    - 一开始应该会先把很久之前刷ACM题的一些题解搬过来吧，至少充下场面什么的
-    - 然后是一些自己在做的pet project，想要做的idea的介绍，能吸引一些人气就好了 (虽然也没期待这儿会有什么人气就是了)
-    - 也许还会有一些关于我目前在进行的学业上的研究的记录，如果可以的话也会放上来
-    - 还有凭心情看情况的一些杂七杂八的东西
-* 关于这个list
-    - 曾经看了网上一个短篇推理小说里写到完全用list的方式来写blog，([这里](http://web.archive.org/web/20190425030216/https://www.douban.com/group/topic/20715065/)，原链接已经失效所以链了Google搜索的第一个结果)
-    - 简直就是不会组织语言还想写blog的我的救星啊
-    - 所以虽然不知道能坚持到什么时候，什么程度，还是决定试试看
+    <title>i18n和l10n的意思</title>
+    <url>/blog/2013/02/05/meaning-of-i18n-l10n/</url>
+    <content><![CDATA[* 经常在网上看到i18n和l10n的说法，于是很好奇它们的意思
+    - i18n是internationalization (国际化)的缩写,首位的i和末尾的n之间有18个字母,所以简写为i18n
+    - 同理l10n是localization (区域化)的缩写
 ]]></content>
       <tags>
-        <tag>https</tag>
-        <tag>ssl</tag>
-        <tag>meta</tag>
-        <tag>letsencrypt</tag>
+        <tag>i18n</tag>
+        <tag>l10n</tag>
+        <tag>豆知识</tag>
       </tags>
   </entry>
   <entry>
-    <title>GSoC 2016: Communicating with LLDB</title>
-    <url>/blog/2016/05/17/gsoc-communicating-with-lldb/</url>
-    <content><![CDATA[
-It has been a few weeks since the announcement of accepted projects. And I've been working on finding the most suitable solution to communicate with LLDB in KDevelop. In this article, I'd first give various choices to talk to LLDB, then evaluate these methods based on the current KDevelop debugger support and finally conclude with my final decision about which way to go.
+    <title>USACO 2.3.1 Longest Prefix</title>
+    <url>/blog/2013/02/05/usaco-2-3-1/</url>
+    <content><![CDATA[题目意思就是给定1～200个短的Primitive (长度1～10)，以及一个长字符串 (长度200,000以内)，需要找出由这些Primitive任意重复连接形成的后者的最长前缀。
 
-### Available communication methods
+DP + Trie
 
-As mentioned in my {% post_link gsoc-kdevelop-lldb-support proposal %}, there are mainly three ways to talk to LLDB in a debug session.
+设长字符串为seq，基本思路是若seq[0...i]是满足要求的前缀，那么seq[0...i+len]也是满足要求的前缀，len是各个Primitive的长度。
 
-- Use [GDB Machine Interface](https://sourceware.org/gdb/onlinedocs/gdb/GDB_002fMI.html#GDB_002fMI)
-	* LLDB-MI implementation which exists in LLDB source tree
-	* LLDBMI2, which is a third party implementation that has a simpler and smaller code base
-- Use C++ interface directly
+然后就是用Trie优化一下判断seq[i...i+len]是否在Primitive集合的过程。
 
-Yes, I meant the *GDB* Machine Interface, and here's a little background.
+```cpp
+/*
+ID: xjtuacm1
+PROG: prefix
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<map>
+#include<set>
+using namespace std;
 
-> MI is a line-based machine-oriented text interface to a debugger. The Gnu GDB debugger offers a reference implementation of MI emission. The MI interface is quickly becoming a de facto standard for integrating debuggers into a variety of environments.  *(From Debugger Machine Interface Wiki)*
+const int PRISIZE = 205;
+const int PRILEN = 10 + 1;
+const int SEQLEN = 200005;
+const int LINELEN = 76 + 2;
 
-Being said that, the design decision about how we talk to LLDB is critical that affects the stability, maintainability and extensibility of the KDevelop debugger support. Thus it deserves careful assessment about the advantages and disadvantages.
+struct _trie
+{
+    int next[26];
+    int cnt;
+} trie[PRISIZE * PRILEN];
+int trieNodeCnt;
 
-### Advantages and disadvantages
+int trieInit()
+{
+    memset(trie, 0, sizeof(trie));
+    trieNodeCnt = 1;
 
-Currently, KDevelop is using the MI to talk to GDB to provide debugging support in IDE. So using the same MI method talking to LLDB has the advantage of large percentage of code reusing.
+    return 0; // trie tree's root
+}
 
-On the other hand, Neither choices (LLDB-MI, LLDBMI2) is a comprehensive nor complete implementation, which might lead to difficulties if we must use something not yet implemented.
+void trieAdd(int root, const char *str)
+{
+    int p = root;
+    while(*str)
+    {
+        if(trie[p].next[*str - 'A'] == 0)
+        {
+            trie[p].next[*str - 'A'] = trieNodeCnt++;
+        }
+        p = trie[p].next[*str - 'A'];
+        str++;
+    }
+    trie[p].cnt += 1;
+}
 
-Linking directly to the C++ API avoids this problem completely, as it is the official API supported from the beginning. The drawback of direct linking is also non-negligible, however, as we can't easily protect ourselves from debugger crashes. This can be a problem, because one reason we are debugging a program is to find why it crashes, and it's not rare to see the debugee also turns the debugger into a unstable state.
+bool trieSearch(int root, const char* str, int len)
+{
+    int p = root;
+    for(int i = 0; i!= len; i++)
+    {
+        if(trie[p].next[str[i] - 'A'] == 0)
+            return false;
 
-The following table summarizes the pros and cons of each choices.
+        p = trie[p].next[str[i] - 'A'];
+    }
 
-Method | Advantages | Disadvantages
-:---: | :---: | :---:
-C++ API | Official support, Feature complete | Can't reuse code with GDB, Debugger crash also crashes the IDE
-LLDB-MI | Official support, Code reuse with GDB | Feature incomplete, only support remote debugging
-LLDBMI2 | Actively developed | Only works on OSX, only support local debugging
+    return trie[p].cnt > 0;
+}
 
+char seq[SEQLEN];
+int seqlen = 0;
+bool reach[SEQLEN]; // reach[i] =  if seq[0...i) (length = i) can be composed from primitives.
 
-Let's talk about each of these. For the C++ API, it's the most promising one if we can somehow figure out how to do crash protection. The problem with that is, the most reliable way to protect ourselves is to move the library out-of-process. That is exactly what the Machine Interface does, and I don't feel like reinventing the wheel.
+int main(int argc, char *argv[])
+{
+    freopen("prefix.in", "r", stdin);
+#ifndef USACO
+    freopen("prefix.out", "w", stdout);
+#endif // USACO
 
-The biggest issue with LLDB-MI is that only basic MI commands are implemented. However, the MI specification accepts arbitrary normal user commands to address this problem and fortunately LLDB-MI supports this feature. Except for the incomplete feature, LLDB-MI only supports remote debugging. For those not familiar with remote debugging,
+    int root = trieInit(); // root = 0
+    memset(reach, false, sizeof(reach));
 
-> Remote debugging refers to the act of debugging a process which is running on a different system, than the debugger itself. We shall refer to the system running the debugger as the local system, while the system running the debugged process will be the remote system.  *(From [Remote debugging with LLDB](http://lldb.llvm.org/remote.html))*
+    char temp[PRILEN];
+    for(int i = 0; i!= PRISIZE; i++)
+    {
+        scanf("%s", temp);
+        if(temp[0] == '.')
+            break;
 
-While this sounds like a serious problem, it isn't. Because **LLDB on Linux and OSX uses the remote debugging stub even when debugging a process locally**.
-The support for Windows is unclear though. And I don't know whether it's easy or not to launch a remote debugging session on Windows.
+        trieAdd(root, temp);
+    }
 
-The actively developed LLDBMI2 is a third party implementation of the MI specification, while it seems promising, the hard limitation of only support OSX makes it not suitable for a cross-platform IDE like KDevelop.
+    while(true)
+    {
+        scanf("%s", seq + seqlen);
+        int len = strlen(seq + seqlen);
+        if(len == 0)
+            break;
 
-### Final decision
-All these three methods talking to LLDB have their own pros and cons. However the LLDB-MI implementation seems providing most benefits while there are solutions to its short comes. Thus I'll go with the LLDB-MI. As this blog is written, I already have a preliminary implementation of LLDB-MI parser, which shares a large portion of code with the existing GDB/MI parser. There are issues though, as the LLDB-MI doesn't correctly output debugger output using stream. But I'm working on it and should be able to solve these later.
+        seqlen += len;
+    }
 
-That all about it. I'll keep you posted once I have something working and see you next time!]]></content>
-      <tags>
-        <tag>c++</tag>
-        <tag>KDE</tag>
-        <tag>KDevelop</tag>
-        <tag>OpenSource</tag>
-        <tag>GSoC2016</tag>
-        <tag>LLDB</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>GSoC 2016: Current Status of LLDB Plugin for KDevelop</title>
-    <url>/blog/2016/08/03/gsoc-kdevelop-lldb-status/</url>
-    <content><![CDATA[
-{% note info %}
-2017.1.6:
-Some of the bugs are fixed, see [here](https://reviews.llvm.org/D24711)
-{% endnote %}
+    for(int i = 1; i!= PRILEN; i++)
+    {
+        reach[i] = trieSearch(root, seq, i);
+    }
 
-{% note info %}
-2016.9.2: Update known issues and upstream bugs
-{% endnote %}
+    for(int i = 0; i!= seqlen; i++)
+    {
+        if(reach[i])
+        {
+            for(int j = 1; j!= PRILEN; j++)
+            {
+                if(trieSearch(root, seq + i, j))
+                    reach[i + j] = true;
+            }
+        }
+    }
 
-{% note info %}
-2016.8.22: Update known issues
-{% endnote %}
+    for(int i = seqlen ; i != 0; i--)
+    {
+        if(reach[i])
+        {
+            printf("%d\n", i);
+            return 0;
+        }
+    }
 
-{% note info %}
-2016.8.14: Update feature matrix and known issues
-{% endnote %}
-
-After several months' working, LLDB plugin is now usable for basic debugging use cases. There are less than two weeks left, and it's time to do a overall status update for the LLDB plugin.
-
-### Config Page
-
-Using LLDB as the debugger backend is as easy as using the good old GDB debugger. Simply selecting `LLDB` in the combox at the top-right corner when editing the debug launch configuration should get things work in most normal cases.
-
-![LLDB Config Page](/assets/img/gsoc-kdevelop-lldb-status-lldbconfigpage.png "LLDB Config Page")
-
-Additionally, you can set `Debugger Executable` pointing to a specific version of `LLDB`. Note that this path should point to the `lldb-mi` executable, which is usually in the same folder as the normal `lldb` executable. Should you need any special configuration, `Arguments` and `Environment` let you fine tune the running environmnet of `LLDB`.
-
-For common options, `Config script` lets you execute almost any command right after the debugger starts up. `Break on start` and `Start debugger with` (the same as `GDB`) options also come in handy.
-
-The remote debugging part has been reworked and is largely simplified compared to the `GDB` one. You only need to start the remote debugging server (`lldb-server gdbserver`) and set hostname and port in the config page along with a writable folder on the remote machine. KDevelop will take care of uploading and starting your program.
-
-### Debugging
-
-After started the debug session, you will be taken to the familiar KDevelop debug mode, with similar tool views available, backed by `LLDB`.
-
-Variables and Framestack tool views should work as expected. In case you need to execute some complex command directly in `LLDB`, there's the reworked Debugger Console.
-
-![Debug Session using LLDB](/assets/img/gsoc-kdevelop-lldb-status-debugging.png "Debug Session using LLDB")
-
-!!! info "Tips"
-    There's a "repeat" mode in the Debugger Console. If you check the small button left to the command edit, you can press enter directly to repeat the last command.
-
-## Feature Implementation Status
-
-| Feature | Working | Note |
-|:-------:|:------:|:----:|
-| Execution control | Yes | - |
-| Break points | Partial | With caveats, see [Known Issues](#known-issues) |
-| Frame stack list | Yes | - |
-| Symbol info when hover | Yes | - |
-| Variables & Expressions | Yes | see [Known Issues](#known-issues) |
-| Pretty Printer & Unicode | Yes | - |
-| Multi-threaded debugee | Yes | With `LLDB` latest trunk version, (svn265858, at the time of writting) |
-| Debugger console | Yes | See [Known Issues](#known-issues) |
-| Remote debugging | Yes | Only tested on localhost, see [Known Issues](#known-issues) |
-| Disassembly/Register view | No | Missing necessary command in `lldb-mi`: [Bug 28718][], [Bug 28859][] |
-| Memory view | No | - |
-| Watch points | No | - |
-| Attach to process | No | Due to [Bug 28858][] |
-| Examine core file | No | Implemented, not accessible from UI, not tested yet |
-| Drkonqi support | No | Implemented, not tested yet|
-
-### Known Issues
-- Debugger console
-    + Debugger CLI stdout isn't shown, due to [Bug 28026][]
-- Remote debugging
-    + When using `lldb-server gdbserver` as remote server, server exits once debug session ended.
-    + When using `gdbserver` as remote server
-        - Remote work path can't contain space
-        - Can't actually start inferior
-- Variables view
-    + <del>Variables and expression won't get updated when their values change, possibly due to `lldb-mi` doesn't report them in the `changelist` result.</del>
-    + Variables may not be updated when jumping between frames and threads, due to [Bug 28621][]
-- Breakpoints
-    + Pending breakpoints doesn't work ([Bug 28702][], [Bug 28703][]), as well as anything relies on it, i.e. ~break on start~ (break on start is fixed to work even without pending breakpoint support) .
-        - Can still manually set pending breakpoints
-    + Breakpoint hit count is not updated timely ([Bug 28860][])
-    + No watchpoint support
-        - Can still manually add watch point
-- Changing working directory has no effect ([Bug 30265][])
-
-### Upstream Bugs
-Actually most non-working issues are due to some kind of upstream bugs in `lldb-mi`. There's a `debugers/lldb/TODO.txt` in the repo which contains more detailed description of current limitations and link to related LLDB bug reports. But here's a quick list of opening bugs.
-
-Some of these bugs already have patch available, so be sure to check out their bugzilla page.
-
-- [Bug 25000][] - lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")
-- <del>[Bug 28026][] - LLDB-MI doesn't properly output CLI command response using console-stream-output stream</del>
-- [Bug 28621][] - lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event
-- [Bug 28698][] - [lldb-mi] -break-insert with -f (pending flag) requires additional parameter
-- [Bug 28702][] - LLDB-MI: pending break point set with command break-insert -f doesn't get resolved
-- [Bug 28703][] - LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)
-- <del>[Bug 28718][] - LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show</del>
-- [Bug 28857][] - LLDB-MI: break-enable doesn't enable specified breakpoints
-- [Bug 28858][] - LLDB-MI: no notification about process stopped if attaching to a process
-- [Bug 28859][] - LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter
-- [Bug 28860][] - LLDB-MI: no breakpoint-modified notification when a breakpoint is hit
-- <del>[Bug 30265][] -  LLDB-MI: environment-cd doesn't change working directory for inferior</del>
-
-[Bug 25000]: https://llvm.org/bugs/show_bug.cgi?id=25000 'lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")'
-[Bug 28026]: https://llvm.org/bugs/show_bug.cgi?id=28026 "LLDB-MI doesn't properly output CLI command response using console-stream-output stream"
-[Bug 28621]: https://llvm.org/bugs/show_bug.cgi?id=28621 "lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event"
-[Bug 28698]: https://llvm.org/bugs/show_bug.cgi?id=28698 "[lldb-mi] -break-insert with -f (pending flag) requires additional parameter"
-[Bug 28702]: https://llvm.org/bugs/show_bug.cgi?id=28702 "LLDB-MI: pending break point set with command break-insert -f doesn't get resolved"
-[Bug 28703]: https://llvm.org/bugs/show_bug.cgi?id=28703 "LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)"
-[Bug 28718]: https://llvm.org/bugs/show_bug.cgi?id=28718 "LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show"
-[Bug 28857]: https://llvm.org/bugs/show_bug.cgi?id=28857 "LLDB-MI: break-enable doesn't enable specified breakpoints"
-[Bug 28858]: https://llvm.org/bugs/show_bug.cgi?id=28858 "LLDB-MI: no notification about process stopped if attaching to a process"
-[Bug 28859]: https://llvm.org/bugs/show_bug.cgi?id=28859 (LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter)
-[Bug 28860]: https://llvm.org/bugs/show_bug.cgi?id=28860 "LLDB-MI: no breakpoint-modified notification when a breakpoint is hit"
-[Bug 30265]: https://llvm.org/bugs/show_bug.cgi?id=30265 "LLDB-MI: environment-cd doesn't change working directory for inferior"
-]]></content>
-      <tags>
-        <tag>c++</tag>
-        <tag>KDE</tag>
-        <tag>KDevelop</tag>
-        <tag>OpenSource</tag>
-        <tag>GSoC2016</tag>
-        <tag>LLDB</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>GSoC 2016: LLDB Support for KDevelop - Final Report</title>
-    <url>/blog/2016/08/20/gsoc-kdevelop-lldb-final-report/</url>
-    <content><![CDATA[
-## Introduction
-The aim of this post is to provide an insight into various aspects of the LLDB plugin, so that it is better understood, and can be used by more people. Should anyone want to improve it or add more features, he/she will also find useful technical details here.
-
-In general, the LLDB plugin teaches KDevelop to talk to the standalone LLDB MI Driver (`lldb-mi`), so that it's possible to use LLDB as an alternative debugger backend for KDevelop.
-
-The rest of the post is orgainzed as follow
-
-- [Setting Up](#setting-up) provides necessary information on how to get everything work from source code
-- [Features](#features) gives a detailed description of available features implemented in the LLDB plugin
-- [Roadmap](#roadmap) lists some future works.
-
-## Setting Up
-
-### Custom Build of LLDB
-First thing first, you need a working LLDB before you can use it inside KDevelop. For the LLDB MI Driver (`lldb-mi`), while it's a standalone executable, its code is inside the LLDB repository and thus should come with a normal `LLDB` installation.
-
-However, as the current release of LLDB MI Driver contains several bugs, you have to build LLDB from source, with patches applied. Please refer to [Building LLDB](https://lldb.llvm.org/resources/build.html) for more detailed information on how to compile.
-
-To apply patches, after checking out the source code, run
-```bash preset=shell
-cd llvm/tools/lldb/tools/lldb-mi
-patch -i /path/to/patch.patch
+    printf("0\n");
+    return 0;
+}
 ```
 
-Right now, only the patch for [Bug 28026][] is mandatory for stable reason, but there are patches fixing other minor problems available, too, please refer to {% post_link gsoc-kdevelop-lldb-status Current Status of LLDB Plugin for KDevelop %}
-for a complete list.
-
-[Bug 28026]: https://llvm.org/bugs/show_bug.cgi?id=28026 "LLDB-MI doesn't properly output CLI command response using console-stream-output stream"
-
-### Build KDevelop From Source
-While the LLDB plugin has been merged into the master branch in [KDevelop repository](https://invent.kde.org/kdevelop/kdevelop), it is not included in any release yet, so you need to build KDevelop from source. You can find step-by-step guides on [the community wiki](https://community.kde.org/KDevelop/HowToCompile_v5). Also, if you don't want to use `kdesrc-build`, be sure to refer to {% post_link build-kdevelop-against-custom-kdevplatform my post%} for how to avoid messing up with system installed KDevelop.
-
-## Features
-This section gives a detailed introduction for important features.
-
-### Config Page
-As already covered in my {% post_link gsoc-kdevelop-lldb-status previous post %}, the LLDB plulgin provides the same configuration interface as the good old GDB one. When editing a Debug configuration, the combox at the top-right corner in the Edit Launch Configuration dialog lets you select either GDB or LLDB as backend.
-
-![LLDB Config Page](/assets/img/gsoc-kdevelop-lldb-status-lldbconfigpage.png "LLDB Config Page")
-
-While the defaults should work in most cases, the LLDB backend is configurable in many aspects. Options are grouped into three categories.
-
-- __Debugger__: settings about where to find the debugger executable and how to launch it.
-- __Options__: settings that control various behaviors during a debugging session.
-- __Remote Debugging__: settings specific to remote debugging.
-
-| __Setting name__ | __Default value__ | __What does it do?__ |
-|:-----------------|:------------------|:---------------------|
-| `Debugger executable` | `lldb-mi` in PATH | The LLDB MI Driver executable[^1] |
-| `Arguments` | Empty | Command line arguments passed to the LLDB MI Driver when launching |
-| `Environment` | Default Profile | Environment variables for the LLDB MI Driver (__not__ for the inferior) |
-| `Inherit system environment` | Yes | Whether inherit system environment variables when launching the LLDB MI Driver |
-| `Config script` | Empty | This script is sourced by LLDB right before launching the inferior[^2]|
-| `Break on start` | No | Whether stop at the entry point of the program when launching the inferior |
-| `Start debugger with` | `Application Output` | Which tool view should be raised up when staruing the debugging session. Available options are `Application Output`, `Framestack`, `LLDB Console`. |
-| `Remote Debugging` | No | Do remote debugging or not |
-| `Remote server` | Empty | The address of the remote debugging server, in the form `host:port`[^3] |
-| `Remote work path` | Empty | A writable directory on the remote machine. Compiled inferior would be put into this directory for executing on the remote machine |
-
-[^1]: The executable for the LLDB MI Driver is `lldb-mi`, which usually can be found in the same directory as the main `lldb` executable.
-[^2]: This happens after all internal commands issued by KDevelop, so you have chance to change every settings available in LLDB. But be careful because KDevelop relies on several settings to work properly.
-[^3]: While LLDB uses GDB Remote Protocol, it's only compatible with LLDB's own implementation, which can be launched by the command line `lldb-server gdbserver`. See {% post_link gsoc-kdevelop-lldb-status#known-issues Known Issues %} for more information.
-
-### Breakpoints
-Breakpoints is a must for any debugging tool to be useful. And the LLDB-powered debugging backend also provides good breakpoint support. Apart from setting breakpoints by clicking on the left side of the source file, the breakpoints tool view shows all breakpoints in the project as usual.
-
-![Breakpoints Tool view](/assets/img/gsoc-kdevelop-lldb-breakpoints.png "Breakpoints Tool view")
-
-### Framestack
-Easily getting lost when debugging multi-threaded program? Framestack tool view comes to rescue. Navigating among threads and frames is as easy as clicking the corresponding item. A little difference from GDB is, low level functions like `_start` and `__libc_start_main` are also shown in the list.
-
-![Framestack tool view](/assets/img/thumb_gsoc-kdevelop-lldb-framestack.png "Framestack tool view")
-
-### Variables
-The variables tool view shows local variables in the current frame, as well as values of manually set watches. Thanks to the newly written data formatter (equivalent to pretty printers in GDB), the LLDB backend understands common `STL` and `Qt` types, as well as a few `KDE` types. This means, `std::string` and `QString` are shown as string. Array-like types (various list/vector) and dictionary-like types (various map/set) are also shown in a human readable format.
-
-{% note info %}
-#### Unicode values and byte array
-Unicode values are safely escaped and unescaped when transfered between KDevelop and the LLDB MI Driver, this means they can be correctly displayed in the UI, rather than showing garbage symbols as the case for pretty printers in GDB.
-{% endnote %}
-
-![Variables tool view](/assets/img/thumb_gsoc-kdevelop-lldb-variables.png "Variables tool view")
-
-By hovering mouse on a variable name in the source file, it's value is revealed in a popup, correctly formatted. Clicking `Watch this` adds this variable as a manually set watch. Unfortunately, `Stop on change` doesn't work yet, due to the lack of necessary commands in the LLDB MI Driver.
-
-![Hover over a symbol](/assets/img/gsoc-kdevelop-lldb-hover.png "Hover over a symbol")
-
-{% note info  %}
-#### Using data formatter scripts outside KDevelop
-The data formatter scripts bundled are not specific to KDevelop, and can actually be used directly in plain LLDB CLI. Just import the corresponding script `command script import /path/to/formatter/qt.py`, and you'll get the same pretty formatted variables in plain command line.
-
-The scripts usually can be found in `/usr/share/kdevlldb/formatters` after the installation of KDevelop, or you can get the latest git version in the [repository](https://invent.kde.org/kdevelop/kdevelop), they are in `plugins/lldb/formatters`.
-{% endnote %}
-
-### Debugger Console
-The debugger console is totally reworked. The new 'repeat' mode can save you a few types if you want to resend the last command.
-
-![Debugger console](/assets/img/gsoc-kdevelop-lldb-debuggerconsole.png "Debugger console")
-
-### Remote Debugging
-Remote debugging has also been redesigned and should be easier to use. The configuration is largely simplified. After specifying the address to the remote debugging server and a writable working directory, KDevelop will take care of uploading and starting the inferior.
-
-### Known limitations
-However, there are {% post_link gsoc-kdevelop-lldb-status#known-issues a few limitations %} in this version.
-That post also has a comprehensive list of {% post_link gsoc-kdevelop-lldb-status#upstream-bugs related bug reports %} in LLDB.
-
-## Roadmap
-Other than finishing up missing functionalities in the LLDB plugin, the TODO list is as follow:
-
-- Get bugs in lldb-mi fixed
-- Global debug config for attach to process and examine core file
-
-For a comprehensive technical TODO list, please refer to `plugins/lldb/TODO.txt` in the [repository](https://invent.kde.org/kdevelop/kdevelop/-/blob/master/plugins/lldb/TODO.txt)
+BTW，这是我第一次写Trie，感觉还挺顺手的。
 ]]></content>
       <tags>
-        <tag>c++</tag>
-        <tag>KDE</tag>
-        <tag>KDevelop</tag>
-        <tag>OpenSource</tag>
-        <tag>GSoC2016</tag>
-        <tag>LLDB</tag>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+        <tag>Trie</tag>
+        <tag>DP</tag>
       </tags>
   </entry>
   <entry>
-    <title>GSoC 2016: LLDB Support for KDevelop</title>
-    <url>/blog/2016/04/22/gsoc-kdevelop-lldb-support/</url>
-    <content><![CDATA[
-I've always wanted to participate in the [Google Code of Summer](http://summerofcode.withgoogle.com/). It's cool and an super legitimate experience to put on CV, isn't it? Anyway, what's more exciting is that my first time proposal was accepted!
+    <title>USACO 2.3.5 Controlling Companies</title>
+    <url>/blog/2013/02/05/usaco-2-3-5/</url>
+    <content><![CDATA[恩，暴力解决。
 
-So I think it might be a good chance to also post this on the blog, which may probably keeps me writing more things and make the blog more... I mean, make it less like unmaintained XD
+参考了 `http://haipeng31.blog.163.com/blog/static/105623344201011984618863/`，不过很可惜原始文章已经不在了。
 
-The big plan is, writing a series of articles as the project goes on and making them kind of status updates. Let see how far I can go though :P
+主要是changed变量的使用。
 
-## Introduction
-Enabling KDevelop to use LLDB as a debugging backend, which would be especially useful on Max OS X and Windows, where gdb support is rather scarce, and it can also help people that want to switch to lldb on linux (like me!) by adding decent IDE support.
+```cpp
+/*
+ID: xjtuacm1
+PROG: concom
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+using namespace std;
 
-## Project Goals
-LLDB support in similar feature-completeness as current GDB support. The user should be able to select what debugger to use intuitively on a per launch configuration base. The following function should be supported.
+const int CMAX = 100 + 1;
 
-- Debug session management: begin, kill, restart
-- Set breakpoints
-    * breakpoint list
-    * enable/disable breakpoints
-    * conditional breakpoints
-- Information inspection
-    * Frame Stack: threads, call stack
-    * Local variables
-    * Symbol info when hovering mouse over the symbol
-    * Disassembler
-    * Register
-- Debug commands: next, step, jump, run to the end of function, arbitrary lldb command
-- Attach to a running process
-- Examine core file
-- Remote debug
-- Drkonqi support
+int comp[CMAX][CMAX];
+bool owns[CMAX][CMAX];
 
-## Implementation
-The whole work can be broken down to three major parts.
+int main(int argc, char *argv[])
+{
+    freopen("concom.in", "r", stdin);
+#ifndef USACO
+    freopen("concom.out", "w", stdout);
+#endif // USACO
 
-- __Communication with LLDB__: Implement a wrapper class that hides all hassles communicating with LLDB and provide a consistent api that is agnostic to specific communication methods, be it inter-processes or direct library link.
-- __LLDB Specific Classes__: Implementation of LLDB specific controllers and manager classes. This includes `DebugSession` and friends, `*Controller` classes and config page factories. This part is higher level than the first one, but still remains LLDB specific, thus must be implemented separately from GDB variants.
-- __UI and Other__: Hook the UI with the LLDB backend built from the above two parts. This part has the potential to share a large amount of code with GDB. However, currently all UI widgets are bounded to GDB backend. Thus refactors on these classes are needed to split common code out.
+    memset(comp, 0, sizeof(comp));
+    memset(owns, false, sizeof(owns));
 
-### Relation with current GDB Plugin
-Right now the debugger code in kdevplatform only provides very basic facilities to build a debug plugin. Most heavey works are still done in `GDBDebugger::CppDebuggerPlugin`. An investigation into the code shows that there are planty part of code that is debugger backend agnostic, and could be reused by LLDB plugin.
+    int n;
+    scanf("%d", &n);
+    while(n--)
+    {
+        int i, j;
+        scanf("%d %d", &i, &j);
+        scanf("%d", &comp[i][j]);
+    }
 
-The ideal/desired design would be extract all debugger backend agnostic into kdevplatform and let GDB and LLDB plugin built on top of that. But we risk breaking the existing GDB plugin which already does a good job. Therefore, I plan to first focus on implementation of LLDB plugin with a copy of all needed classes in kdevplatform, and only after the LLDB plugin reaches a rather mature state, shall we begin port GDB to use the new infrastructure.
+    for(int i = 0; i!= CMAX; i++)
+        owns[i][i] = true; // First condition
 
-### Communication with LLDB
-This can be done by expose a interface class with all available lldb commands and internally delegate the command execution to one of the LLDB interface mentioned below. Other parts of the LLDB debugger plugin will rely solely on the interface class to post lldb commands/jobs. This design is similar to what is used in `GDBDebugger::CppDebuggerPlugin`. This is the foundation of all other parts of the plugin, so I plan to make this part solid by my best effect before moving on to the next part.
+    for(int i = 0; i!= CMAX; i++)
+        for(int j = 0; j!= true; j++)
+            owns[i][j] = (comp[i][j] >= 50); // Second condition. This can be merged with third condition.
 
-#### Possible LLDB Interface to Use
-LLDB released LLDB-MI on 2014, and there is another project LLDBMI2 that does the same thing. Along with those, there is the good old C++ API. Further investigation and evaluation is needed to finally determine on which one to use. Here just list a brief description of each choise.
+    bool changed = true;
+    while(changed)
+    {
+        changed = false;
+        for(int i = 1; i!= CMAX; i++)
+        {
+            for(int j = 1; j!= CMAX; j++)
+            {
+                if(!owns[i][j])
+                {
+                    int sum = 0;
+                    for(int k = 1; k!= CMAX; k++)
+                    {
+                        if(owns[i][k])
+                            sum += comp[k][j];
+                    }
 
-- [LLDB-MI](https://www.codeplay.com/portal/lldb-mi-driver---part-1-introduction)
-    * Included in the LLDB source code, which means better support
-    * A good separation of input/factory/output
-    * Seems only support remote debugging
-    * Limited command implemented at the time of the blog written (might have been changed since then)
-- [LLDBMI2](https://github.com/freedib/lldbmi2)
-    * Seems to be a simple MI interface to LLDB, which is more lightweight than LLDB-MI
-    * Not official but actively maintained
-    * Only support local debugging and only support Mac OS X
-- [C++ API](https://lldb.llvm.org/cpp_reference/index.html)
-    * Directly link to LLDB, which should be fast and the API is mature
-    * Must find a way to protect ourselves from debugger crashes
-    * Write from scratch, can't reuse MI code for GDB
+                    if(sum >= 50)
+                    {
+                        owns[i][j] = true;
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
 
-### Implement LLDB Specific Classes
-These classes is higher level than the above, and is the major classes that teach KDevelop how to use LLDB to debug.
+    for(int i = 1; i!= CMAX; i++)
+    {
+        for(int j = 1; j!= CMAX; j++)
+        {
+            if(owns[i][j] && i!= j)
+                printf("%d %d\n", i, j);
+        }
+    }
 
-`IDebugSession` represents a specific debug session with a debugger of some type. Currently GDBDebugger provides an implementation `DebugSession`, but it contains GDB specific code. The same applies to other classes such as `BreakpointController` and `FrameStackModel`.
+    return 0;
+}
+```
 
-LLDB of course should be configured differently than GDB. Currently, the user can tune various options for GDB in the launcher configuration page. This should be extended to let the user change the debugger used for a particular debug launcher and configure separately.
-
-Here is a brief list of related classes
-
-- DebugSession
-    + BreakpointController
-    + VariableController
-    + FrameStackModel
-- ConfigPageFactory
-- Launcher and jobs
-    + DebugJob
-
-### Move non GDB Specific Classes to KDevPlatform
-As said above, the GDBDebugger plugin contains many non GDB specific code. Rather than rewrite the same thing for LLDB debugger plugin, I plan to reuse these code as much as possible. This includes UI widgets for different tool views, context menu items and dialogs. Drkonqi and the glue code between user action and `IDebugSession` methods are other parts that can be potentially reused.
-
-- UI
-    * ToolViews
-        + RegisterView
-        + DisassembleWidget
-        + GDBOutputWidget
-        + MemoryViewDlg
-    * Context Menu
-    * Dialogs
-        + DebugTracingDialog
-        + SelectCoreDialog
-        + ProcessSelection
-- Drkonqi
-- DebugSession management
-
-### PretteyPrinters
-These scripts are used to make C++/STL and Qt objects easier for the user to read. Currently I'm not sure if they are still needed for LLDB. If so, this might need to be ported to LLDB data formatters.
-
-### Tests
-The importance of tests can never be over emphasized. I'm going to start with the same unit tests as GDB when applicable and add other tests when find problems during the implementation.
-
-## Timeline
-
-### Milestones
-- __April 22__ (2 weeks): If accepted, I will start by contributing little bug fixes to KDevelop to get familiar with the code base. Besides that, the most work for this period will be investigating and playing with different ways to talk with lldb. It is important to have this period before actually starting coding, as the decision of which LLDB interface to use would affect the overall stability and quality of the plugin, and it deserves some careful thought.
-- __May 6__ (3.5 weeks): Around this time, I should have done some demos on talking to LLDB. Use this experience gained from previous weeks, I will start actually build the communication infrastructure with LLDB. This could be a totally rewrite from stratch or an extension of the previous demo depends on what method I choose.
-- __May 31__ (3 weeks): We should have a final communication infrastructure with LLDB (part 1) now. And based on that, I can start implement most of the important controllers and managers for the plugin, including `IPlugin`, `IDebugSession` and friends.
-- __June 21__ (4 weeks): Most of the important controllers and mangers (part 2) should have been implemented at this time. Although they may still contain stub methods which are related to UI setups and Drkonqi. I give this period the longest time because in my opinion, it is the UI that actually talks to users, and any small bug in it will frustrate them. Thus I not only need to implement them, but also polish them to some extent.
-- __July 19__ (4 weeks): The whole plugin should work for simple use cases by then. And the last 4 weeks are used to revise and finialize the code to fix any remaining bugs as well as move non GDB specific classes into kdevplatform.git. This period also serves as a buffer as we are always optimistic in estimating works and it always turns out to take longer!
-- __Augest 15__: Fine tune and bug fixes done, project finish.
-
-### Availability
-I will stay at the university for research during the summer break, which basically is another project to do. However, the time schedule for the research is flexible, and two project at the same time is the regular workload for a normal semaster. So I believe I can manage my time accrodingly and there shouldn't be a problem.
-
-## About me
-My name is Peifeng Yu, a master student at the University of Michigan majoring in Computer Science. I've been using KDE as my major desktop for years and really enjoy the amount of customization it allows. As a programmer, I use KDevelop for most of my projects because of its better support for CMake based projects (and yes, sometimes QtCreator if I'm using qmake ;-) ). I was excited when it first announced the integration with clang compiler. Now here's opportunity to integrate further with llvm toolchain and it would be exciting if I can contribute to it.
-
-As for the skills, I've been programming in C++ for about 5 years and it's my favorite language. I consider myself an experienced C++ programmer thanks to my experience on ACM/ICPC during my undergraduate, which sharpened my program skills and helped me gain more insight in algorithms.
-
-And I love Qt, which makes coding a pleasure. Although not worked on very big projects (That's why GSoC!), I have several little programs written in C++/Qt including my graduate project, which are all hosted on Github. Apart from that, I'm always curious about language implementation details and have read a lot about C++ and Qt internals. These knowledge seems unnecessary on the first sight, but they do help me handle tricky situations when the code goes wrong. CMake and Git are also my friends, which I use on a daily basis.
-
-Besides that, I have a strong background on all basic software related fields, such as algorithm, data structure, compiler, computer archetecture and operating systems, as learnt in my undergraduate (Software Engineering, Xi'an Jiaotong University) and graduate (Computer Science, University of Michigan) study.
+BTW，发现现在碰到暴力的题都有点儿不敢做了。。= =
 ]]></content>
       <tags>
-        <tag>c++</tag>
-        <tag>KDE</tag>
-        <tag>KDevelop</tag>
-        <tag>OpenSource</tag>
-        <tag>GSoC2016</tag>
-        <tag>LLDB</tag>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>USACO 2.4.1 The Tamworth Two</title>
+    <url>/blog/2013/02/05/usaco-2-4-1/</url>
+    <content><![CDATA[牛和农夫按照固定的走法在10x10的地图中走，每分钟走一步，求经过几分钟相遇。永远不能相遇输出0。
+
+纯模拟的题。
+
+判断永远不能相遇的方法是如果遇到了一个先前的状态，那么肯定存在循环，必定不能相遇。
+
+程序中把状态表示为牛和农夫的位置以及面向的方向，通过map判断是否遇到重复状态，因为map中不存在的键会有默认值，对于bool来说就是false。
+
+一点点空间的优化是地图只用存一份，牛和农夫不显示在地图上，尽通过状态里的点间接表示。
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: ttwo
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<map>
+using namespace std;
+
+const int N = 10;
+enum direction {NORTH, EAST, SOUTH, WEST};
+
+struct point
+{
+    int x, y;
+    point(int xx= 0, int yy = 0) :x(xx), y(yy) {}
+    void set(int xx, int yy)
+    {
+        x = xx;
+        y = yy;
+    }
+    bool operator==(const point& pt) const
+    {
+        return x == pt.x && y == pt.y;
+    }
+};
+
+struct state
+{
+    int d[2];
+    point pt[2];
+    state() { d[0] = d[1] = NORTH; }
+
+    bool operator<(const state& s) const
+    {
+        return memcmp(this, &s, sizeof(state)) < 0;
+    }
+};
+
+map<state, bool> h;
+char pane[N][N];
+
+inline bool inRange(point pt)
+{
+    return pt.x >= 0
+            && pt.x < 10
+            && pt.y >= 0
+            && pt.y < 10;
+}
+
+bool met(const state& s)
+{
+    return s.pt[0] == s.pt[1];
+}
+
+void next(state& s)
+{
+    point npt[2];
+
+    for(int i = 0; i!= 2; i++)
+    {
+        switch(s.d[i])
+        {
+        case NORTH:
+            npt[i].set(s.pt[i].x - 1, s.pt[i].y);
+            break;
+        case EAST:
+            npt[i].set(s.pt[i].x, s.pt[i].y + 1);
+            break;
+        case SOUTH:
+            npt[i].set(s.pt[i].x + 1, s.pt[i].y);
+            break;
+        case WEST:
+            npt[i].set(s.pt[i].x, s.pt[i].y - 1);
+            break;
+        }
+
+        if(inRange(npt[i])
+            && pane[npt[i].x][npt[i].y] != '*')
+        {
+            s.pt[i] = npt[i];
+        }
+        else
+        {
+            s.d[i] += 1;
+            s.d[i] %= 4;
+        }
+    }
+}
+
+int main(int argc, char *argv[])
+{
+    freopen("ttwo.in", "r", stdin);
+#ifndef USACO
+    freopen("ttwo.out", "w", stdout);
+#endif // USACO
+
+    state s;
+
+    for(int i = 0; i!= N; i++)
+        for(int j = 0; j!= N; j++)
+    {
+        scanf("%c", &pane[i][j]);
+        if(pane[i][j] == '\n')
+            scanf("%c", &pane[i][j]);
+
+        if(pane[i][j] == 'F'
+            || pane[i][j] == 'C')
+            {
+                int t = (pane[i][j] - 'C' == 0 ? 0 : 1);
+                s.pt[t].set(i, j);
+                pane[i][j] = '.';
+            }
+    }
+
+    int minute = 0;
+    h[s] = true;
+    while(!met(s))
+    {
+        next(s);
+        if(h[s])
+        {
+            printf("0\n");
+            return 0;
+        }
+
+        h[s] = true;
+        minute++;
+    }
+
+    printf("%d\n", minute);
+
+    return 0;
+}
+```
+
+BTW，纯模拟真心考验细心程度= =。。。。
+]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
       </tags>
   </entry>
   <entry>
@@ -1707,1134 +1569,6 @@ BTW，做惯了USACO，发现对这种复杂的IO真心不习惯了= =，WA了�
         <tag>ACM</tag>
         <tag>HDU</tag>
         <tag>Union-Find</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>NJUPT 1362 汽车加油行驶问题</title>
-    <url>/blog/2013/12/23/njupt-1362/</url>
-    <content><![CDATA[
-嗯。。还是算法复习用到了的，竟然还有OJ上有这道题，所以过了一下
-
-参考是[Candesoft-BLOG](https://web.archive.org/web/20170922124931/http://www.candesoft.com/blog/?p=181)
-
-大体思路就是首先分点，记录同一位置不同剩余油量的花费。
-
-```cpp lineno=False
-int cost[N+1][N+1][K+1];
-```
-
-然后从起点开始一点一点扩展，分别判断有和没有加油站的情况走到4个方向上是否是更优的花费。有点儿类似Dijkstra最短路的感觉。
-
-```cpp
-#include <iostream>
-#include <queue>
-#include <cstring>
-#include <cstdio>
-#include <cmath>
-using namespace std;
-#define ll long long
-//template<typename T>
-//inline T min(const T& a, const T& b) { return a < b? a:b;}
-//template<typename T>
-//inline T max(const T& a, const T& b) { return a > b? a:b;}
-
-const int N = 100;
-const int K = 10;
-const int dirs[][2] = {{ -1, 0}, {1, 0}, {0, -1}, {0, 1}};
-
-struct Position
-{
-    int x, y, k;
-};
-
-queue<Position> que;
-int cm[N + 1][N + 1][K + 1];
-int map[N + 1][N + 1];
-int inqueue[N + 1][N + 1][K + 1];
-int n, k, a, b, c;
-
-bool isValid(int x, int y)
-{
-    if(x < 1
-            || x > n
-            || y < 1
-            || y > n)
-    {
-        return false;
-    }
-    return true;
-}
-
-void init()
-{
-    memset(cm, -1, sizeof(cm));
-    cm[1][1][k] = 0;
-    memset(map, 0, sizeof(map));
-    memset(inqueue, 0, sizeof(inqueue));
-    while(!que.empty())
-    {
-        que.pop();
-    }
-}
-
-void checkBetter(int x, int y, int k, int cost)
-{
-    // If is better to go to (x, y) from (p.x, p.y)
-    if(cm[x][y][k] == -1 || cm[x][y][k] > cost)
-    {
-        cm[x][y][k] = cost;
-        if(inqueue[x][y][k] == 0)
-        {
-            Position tem;
-            tem.x = x;
-            tem.y = y;
-            tem.k = k;
-            que.push(tem);
-            inqueue[tem.x][tem.y][tem.k] = 1;
-        }
-    }
-}
-
-int driveCar()
-{
-    Position pos;
-    pos.x = pos.y = 1;
-    pos.k = k;
-    inqueue[1][1][k] = 1;
-    que.push(pos);
-
-    while(!que.empty())
-    {
-        Position p = que.front();
-        que.pop();
-        inqueue[p.x][p.y][p.k] = 0;
-        for(int d = 0; d != 4; d++)
-        {
-            int dx = dirs[d][0], dy = dirs[d][1];
-            int x = p.x + dx, y = p.y + dy;
-
-            if(isValid(x, y))
-            {
-                int cost = cm[p.x][p.y][p.k];
-                if(dx < 0)
-                {
-                    cost += b;
-                }
-                if(dy < 0)
-                {
-                    cost += b;
-                }
-
-                // No station.
-                if(p.k > 0 && map[p.x][p.y] == 0)
-                {
-                    // If is better to go to (x, y) from (p.x, p.y)
-                    checkBetter(x, y, p.k - 1, cost);
-                }
-                // Has station, ether a new built one, or one already exists.
-                cost += a;
-                if(map[p.x][p.y] == 0)
-                {
-                    cost += c;
-                }
-                // Add fuel and check again
-                checkBetter(x, y, k - 1, cost);
-            }
-        }
-    }
-
-    int mincost = 0x7fffffff;
-    for(int i = 0; i <= k; i++)
-    {
-        if(cm[n][n][i] > 0 && mincost > cm[n][n][i])
-        {
-            mincost = cm[n][n][i];
-        }
-    }
-    return mincost;
-}
-
-int main()
-{
-#ifdef ACM_LOCAL
-    freopen("input.txt", "r", stdin);
-    //freopen("output.txt", "w", stdout);
-#endif // ACM_LOCAL
-
-    while(scanf("%d%d%d%d%d", &n, &k, &a, &b, &c) != EOF)
-    {
-        init();
-
-        for(int i = 1; i <= n; i++)
-            for(int j = 1; j <= n; j++)
-            {
-                scanf("%d", &map[i][j]);
-            }
-
-        printf("%d\n", driveCar());
-    }
-
-#ifdef ACM_LOCAL
-    printf("Used time: %lf\n", clock() / (double) CLOCKS_PER_SEC);
-#endif // ACM_LOCAL
-    return 0;
-}
-```
-
-
-速度还是挺快的：
-
-![Result](/assets/img/njupt-1362.png)
-
-不过Candesoft-BLOG里说的分层图最短路的没有仔细看。
-]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>NJUPT</tag>
-        <tag>NoteKeeping</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>POJ 2528 Mayor&#39;s posters</title>
-    <url>/blog/2013/02/16/poj-2528/</url>
-    <content><![CDATA[
-这一题多数用的是线段树+离散化，但是今天正好看到矩阵切割，所以就用矩阵切割试了一下。
-
-参考了 `http://www.2cto.com/kf/201209/156711.html` 的代码，进行了一些修改，个人感觉更简洁且比较容易理解。
-
-```cpp
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-#include<vector>
-#include<cmath>
-using namespace std;
-const int M = 100000;
-const int N = 10000;
-
-struct line
-{
-    int l, r;
-    int color;
-    line(int ll = 0, int rr = 0, int c = 0) : l(ll), r(rr), color(c) {}
-}post[M], cur;
-int tot;
-
-bool used[N];
-
-inline bool cross(const line& l1, const line& l2)
-{
-    return !(
-             (l1.l > l2.r)
-             || (l1.r < l2.l));
-}
-
-inline void add(const line& t)
-{
-    post[tot++] = t;
-}
-
-void cut(const line& t)
-{
-    if(t.l < cur.l)
-    {
-        add(line(t.l, cur.l-1, t.color));
-    }
-    if(t.r > cur.r)
-    {
-        add(line(cur.r+1, t.r, t.color));
-    }
-}
-
-
-int main(int argc, char *argv[])
-{
-#ifdef ACM_LOCAL // Local
-    freopen("in", "r", stdin);
-#else
-    #ifndef  ONLINE_JUDGE // not HDOJ / POJ
-    freopen("humble.in", "r", stdin);
-    freopen("humble.out", "w", stdout);
-    #endif
-#endif
-
-    int ncase;
-    scanf("%d", &ncase);
-    while(ncase--)
-    {
-        tot = 0;
-        int color = 0;
-        int n;
-
-        scanf("%d", &n);
-        while(n--)
-        {
-            scanf("%d %d", &cur.l, &cur.r);
-            cur.color = color++;
-
-            // 倒序，否则在cut操作中增加的线段也会再被检查一遍
-            for(int i = tot-1; i>= 0; i--)
-            {
-                if(cross(post[i], cur))
-                {
-                    cut(post[i]);
-                    post[i] = post[--tot];
-                }
-            }
-            add(cur);
-        }
-
-        memset(used, false, sizeof(used));
-        int cnt = 0;
-        for(int i = 0; i!= tot; i++)
-        {
-            if(!used[post[i].color])
-            {
-                used[post[i].color] = true;
-                cnt++;
-            }
-        }
-
-        printf("%d\n", cnt);
-    }
-
-    return 0;
-}
-```
-
-BTW，按说注释中提到的那个循环改成顺序的应该也可以的，只是会慢一些，但实际提交了却是RE。目前还不清楚原因。]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>POJ</tag>
-        <tag>Rect-Cutting</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 2.3.1 Longest Prefix</title>
-    <url>/blog/2013/02/05/usaco-2-3-1/</url>
-    <content><![CDATA[题目意思就是给定1～200个短的Primitive (长度1～10)，以及一个长字符串 (长度200,000以内)，需要找出由这些Primitive任意重复连接形成的后者的最长前缀。
-
-DP + Trie
-
-设长字符串为seq，基本思路是若seq[0...i]是满足要求的前缀，那么seq[0...i+len]也是满足要求的前缀，len是各个Primitive的长度。
-
-然后就是用Trie优化一下判断seq[i...i+len]是否在Primitive集合的过程。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: prefix
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<map>
-#include<set>
-using namespace std;
-
-const int PRISIZE = 205;
-const int PRILEN = 10 + 1;
-const int SEQLEN = 200005;
-const int LINELEN = 76 + 2;
-
-struct _trie
-{
-    int next[26];
-    int cnt;
-} trie[PRISIZE * PRILEN];
-int trieNodeCnt;
-
-int trieInit()
-{
-    memset(trie, 0, sizeof(trie));
-    trieNodeCnt = 1;
-
-    return 0; // trie tree's root
-}
-
-void trieAdd(int root, const char *str)
-{
-    int p = root;
-    while(*str)
-    {
-        if(trie[p].next[*str - 'A'] == 0)
-        {
-            trie[p].next[*str - 'A'] = trieNodeCnt++;
-        }
-        p = trie[p].next[*str - 'A'];
-        str++;
-    }
-    trie[p].cnt += 1;
-}
-
-bool trieSearch(int root, const char* str, int len)
-{
-    int p = root;
-    for(int i = 0; i!= len; i++)
-    {
-        if(trie[p].next[str[i] - 'A'] == 0)
-            return false;
-
-        p = trie[p].next[str[i] - 'A'];
-    }
-
-    return trie[p].cnt > 0;
-}
-
-char seq[SEQLEN];
-int seqlen = 0;
-bool reach[SEQLEN]; // reach[i] =  if seq[0...i) (length = i) can be composed from primitives.
-
-int main(int argc, char *argv[])
-{
-    freopen("prefix.in", "r", stdin);
-#ifndef USACO
-    freopen("prefix.out", "w", stdout);
-#endif // USACO
-
-    int root = trieInit(); // root = 0
-    memset(reach, false, sizeof(reach));
-
-    char temp[PRILEN];
-    for(int i = 0; i!= PRISIZE; i++)
-    {
-        scanf("%s", temp);
-        if(temp[0] == '.')
-            break;
-
-        trieAdd(root, temp);
-    }
-
-    while(true)
-    {
-        scanf("%s", seq + seqlen);
-        int len = strlen(seq + seqlen);
-        if(len == 0)
-            break;
-
-        seqlen += len;
-    }
-
-    for(int i = 1; i!= PRILEN; i++)
-    {
-        reach[i] = trieSearch(root, seq, i);
-    }
-
-    for(int i = 0; i!= seqlen; i++)
-    {
-        if(reach[i])
-        {
-            for(int j = 1; j!= PRILEN; j++)
-            {
-                if(trieSearch(root, seq + i, j))
-                    reach[i + j] = true;
-            }
-        }
-    }
-
-    for(int i = seqlen ; i != 0; i--)
-    {
-        if(reach[i])
-        {
-            printf("%d\n", i);
-            return 0;
-        }
-    }
-
-    printf("0\n");
-    return 0;
-}
-```
-
-BTW，这是我第一次写Trie，感觉还挺顺手的。
-]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-        <tag>Trie</tag>
-        <tag>DP</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>i18n和l10n的意思</title>
-    <url>/blog/2013/02/05/meaning-of-i18n-l10n/</url>
-    <content><![CDATA[* 经常在网上看到i18n和l10n的说法，于是很好奇它们的意思
-    - i18n是internationalization (国际化)的缩写,首位的i和末尾的n之间有18个字母,所以简写为i18n
-    - 同理l10n是localization (区域化)的缩写
-]]></content>
-      <tags>
-        <tag>i18n</tag>
-        <tag>l10n</tag>
-        <tag>豆知识</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 2.3.5 Controlling Companies</title>
-    <url>/blog/2013/02/05/usaco-2-3-5/</url>
-    <content><![CDATA[恩，暴力解决。
-
-参考了 `http://haipeng31.blog.163.com/blog/static/105623344201011984618863/`，不过很可惜原始文章已经不在了。
-
-主要是changed变量的使用。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: concom
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-using namespace std;
-
-const int CMAX = 100 + 1;
-
-int comp[CMAX][CMAX];
-bool owns[CMAX][CMAX];
-
-int main(int argc, char *argv[])
-{
-    freopen("concom.in", "r", stdin);
-#ifndef USACO
-    freopen("concom.out", "w", stdout);
-#endif // USACO
-
-    memset(comp, 0, sizeof(comp));
-    memset(owns, false, sizeof(owns));
-
-    int n;
-    scanf("%d", &n);
-    while(n--)
-    {
-        int i, j;
-        scanf("%d %d", &i, &j);
-        scanf("%d", &comp[i][j]);
-    }
-
-    for(int i = 0; i!= CMAX; i++)
-        owns[i][i] = true; // First condition
-
-    for(int i = 0; i!= CMAX; i++)
-        for(int j = 0; j!= true; j++)
-            owns[i][j] = (comp[i][j] >= 50); // Second condition. This can be merged with third condition.
-
-    bool changed = true;
-    while(changed)
-    {
-        changed = false;
-        for(int i = 1; i!= CMAX; i++)
-        {
-            for(int j = 1; j!= CMAX; j++)
-            {
-                if(!owns[i][j])
-                {
-                    int sum = 0;
-                    for(int k = 1; k!= CMAX; k++)
-                    {
-                        if(owns[i][k])
-                            sum += comp[k][j];
-                    }
-
-                    if(sum >= 50)
-                    {
-                        owns[i][j] = true;
-                        changed = true;
-                    }
-                }
-            }
-        }
-    }
-
-    for(int i = 1; i!= CMAX; i++)
-    {
-        for(int j = 1; j!= CMAX; j++)
-        {
-            if(owns[i][j] && i!= j)
-                printf("%d %d\n", i, j);
-        }
-    }
-
-    return 0;
-}
-```
-
-BTW，发现现在碰到暴力的题都有点儿不敢做了。。= =
-]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>GSoC 2016: Mid-term Evaluation</title>
-    <url>/blog/2016/06/29/gsoc-midterm-evaluation/</url>
-    <content><![CDATA[
-Time ticks away really fast if you keep yourself busy. I always thought there
-are planty of time for GSoC, but now half of it has already passed. With my university research, I'm actually more occupied and productive than I was in the last semester :P
-
-## Code, and more code
-
-Lots of code, that's what GSoC means, at least in my opinion. That's exactly something I love. From time to time, I just feel like writing some code, for a somewhat big project, for something useful.
-
-So that I can dig into the large code base, figuring out the relationships among classes, and then learn about the differences between the current design and the one I would architect, were I making the decision. This is definitely something I'm eager to experience.
-
-In addition, the version history itself would tell good stories. Tracking down one particular file and seeing it evolves over the years, you'll be surprised to find out that the code isn't static anymore and there're others' efforts behind the scene continuously improving it, especially when reading through commit logs.
-
-That's the amazing feeling GSoC gives me, plus the additional benefit to contribute to the open source community.
-
-## Community, and more communication
-
-While I did submit a few patches to open source projects previously, I never deeply involved in any related communities, just floated around and feeling afraid of talking to others. With GSoC, one is forced to interact with the community and get more involved. The best part of this is that I don't fear talking to the public anymore, and only then did I meet many nice people.
-
-My mentor Aleix has been so patient and kindly reviewed my sometimes large RR. When my commit broke the master branch, René and Kevin helped me debug and fix the issue. Big thanks to all of you!
-
-Only when you are actually participate in the workflow, could you begin to know how it's different from what you have learnt from textbook. The way working with the community is really a valuable experience for my study and work.
-
-The most challenging part of communicating with others is that, as a non-native English speaker, it takes time to be familiar with and accustomed to various conventions used in communication, like mailing list, IRC and review boards. And I have to double check every time to make sure I'm using appropriate words and being polite. However, this is also a great practice for me to learn English. After all, you can only learn a language by using it.
-
-## Test, with more coverage
-Enough words about non technical things. I really had a hard time coming up this many words. Let's talk about something _technical_.
-
-Unit testing, this is what I'm doing for a week or so. The basic infrastructure for lldb plugin was finished a few weeks ago, and I'm in a stage fixing various failing parts due to lldb-mi not conforming to the specification. There are some commands not implemented, and some others incorrectly implemented. I have to find ways to workaround these before it's in a good shape to have a UI, not too far away though.
-
-There are about two months left as the second-half of summer. And it's good to know I'm not running late too much behind my initial schedule XD. Will keep working anyway. Let's enjoy the summer and coding!
-]]></content>
-      <tags>
-        <tag>KDE</tag>
-        <tag>OpenSource</tag>
-        <tag>GSoC2016</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 2.4.1 The Tamworth Two</title>
-    <url>/blog/2013/02/05/usaco-2-4-1/</url>
-    <content><![CDATA[牛和农夫按照固定的走法在10x10的地图中走，每分钟走一步，求经过几分钟相遇。永远不能相遇输出0。
-
-纯模拟的题。
-
-判断永远不能相遇的方法是如果遇到了一个先前的状态，那么肯定存在循环，必定不能相遇。
-
-程序中把状态表示为牛和农夫的位置以及面向的方向，通过map判断是否遇到重复状态，因为map中不存在的键会有默认值，对于bool来说就是false。
-
-一点点空间的优化是地图只用存一份，牛和农夫不显示在地图上，尽通过状态里的点间接表示。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: ttwo
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<map>
-using namespace std;
-
-const int N = 10;
-enum direction {NORTH, EAST, SOUTH, WEST};
-
-struct point
-{
-    int x, y;
-    point(int xx= 0, int yy = 0) :x(xx), y(yy) {}
-    void set(int xx, int yy)
-    {
-        x = xx;
-        y = yy;
-    }
-    bool operator==(const point& pt) const
-    {
-        return x == pt.x && y == pt.y;
-    }
-};
-
-struct state
-{
-    int d[2];
-    point pt[2];
-    state() { d[0] = d[1] = NORTH; }
-
-    bool operator<(const state& s) const
-    {
-        return memcmp(this, &s, sizeof(state)) < 0;
-    }
-};
-
-map<state, bool> h;
-char pane[N][N];
-
-inline bool inRange(point pt)
-{
-    return pt.x >= 0
-            && pt.x < 10
-            && pt.y >= 0
-            && pt.y < 10;
-}
-
-bool met(const state& s)
-{
-    return s.pt[0] == s.pt[1];
-}
-
-void next(state& s)
-{
-    point npt[2];
-
-    for(int i = 0; i!= 2; i++)
-    {
-        switch(s.d[i])
-        {
-        case NORTH:
-            npt[i].set(s.pt[i].x - 1, s.pt[i].y);
-            break;
-        case EAST:
-            npt[i].set(s.pt[i].x, s.pt[i].y + 1);
-            break;
-        case SOUTH:
-            npt[i].set(s.pt[i].x + 1, s.pt[i].y);
-            break;
-        case WEST:
-            npt[i].set(s.pt[i].x, s.pt[i].y - 1);
-            break;
-        }
-
-        if(inRange(npt[i])
-            && pane[npt[i].x][npt[i].y] != '*')
-        {
-            s.pt[i] = npt[i];
-        }
-        else
-        {
-            s.d[i] += 1;
-            s.d[i] %= 4;
-        }
-    }
-}
-
-int main(int argc, char *argv[])
-{
-    freopen("ttwo.in", "r", stdin);
-#ifndef USACO
-    freopen("ttwo.out", "w", stdout);
-#endif // USACO
-
-    state s;
-
-    for(int i = 0; i!= N; i++)
-        for(int j = 0; j!= N; j++)
-    {
-        scanf("%c", &pane[i][j]);
-        if(pane[i][j] == '\n')
-            scanf("%c", &pane[i][j]);
-
-        if(pane[i][j] == 'F'
-            || pane[i][j] == 'C')
-            {
-                int t = (pane[i][j] - 'C' == 0 ? 0 : 1);
-                s.pt[t].set(i, j);
-                pane[i][j] = '.';
-            }
-    }
-
-    int minute = 0;
-    h[s] = true;
-    while(!met(s))
-    {
-        next(s);
-        if(h[s])
-        {
-            printf("0\n");
-            return 0;
-        }
-
-        h[s] = true;
-        minute++;
-    }
-
-    printf("%d\n", minute);
-
-    return 0;
-}
-```
-
-BTW，纯模拟真心考验细心程度= =。。。。
-]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 2.4.3 Cow Tours</title>
-    <url>/blog/2013/02/15/usaco-2-4-3/</url>
-    <content><![CDATA[
-floyd + dfs染色。
-
-重点是添加新的边之后的field的直径等于
-
-1.原来两个field的直径
-2.新的边长加从它的两个端点可以延伸的最大长度
-
-这其中的最大值。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: cowtour
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-#include<vector>
-#include<cmath>
-using namespace std;
-const int N = 150;
-const double DINF = 1e30;
-
-struct Point
-{
-    int x, y;
-} pes[N];
-
-int adj[N][N];
-int color[N];
-
-double dis[N][N];
-double maxDis[N];
-double dia[N];
-int n;
-
-void floodfill(int cur, int tag)
-{
-    color[cur] = tag;
-    for(int i = 0; i!= n; i++)
-    {
-        if(adj[cur][i] && color[i] == -1)
-        {
-            floodfill(i, tag);
-        }
-    }
-}
-
-int find_component()
-{
-    int cnt = 0;
-    for(int i = 0; i < n; i++)
-        if(color[i] == -1)
-            floodfill(i, cnt++);
-    return cnt;
-}
-
-double dist(int a, int b)
-{
-    if(!adj[a][b])
-        return DINF;
-
-    return sqrt((pes[a].x - pes[b].x) * (pes[a].x - pes[b].x)
-                + (pes[a].y - pes[b].y) * (pes[a].y - pes[b].y));
-}
-
-void floyd()
-{
-    for(int i = 0; i!= n; i++)
-        for(int j = 0; j!= n; j++)
-            dis[i][j] = dist(i, j);
-
-    for(int k = 0; k!= n; k++)
-        for(int i = 0; i!= n; i++)
-            for(int j = 0; j!= n; j++)
-                dis[i][j] = min(dis[i][j], dis[i][k] + dis[k][j]);
-}
-
-int main(int argc, char *argv[])
-{
-#ifdef ACM
-    freopen("in", "r", stdin);
-#else
-    freopen("cowtour.in", "r", stdin);
-    freopen("cowtour.out", "w", stdout);
-#endif // ACM
-
-    scanf("%d\n", &n);
-    for(int i = 0; i!= n; i++)
-    {
-        scanf("%d %d\n", &pes[i].x, &pes[i].y);
-    }
-    for(int i = 0; i!= n; i++)
-    {
-        char line[N + 1];
-        gets(line);
-        for(int j = 0; j!= n; j++)
-        {
-            adj[i][j] = (line[j] == '0'? 0 : 1);
-
-            dis[i][j] = dist(i, j);
-
-        }
-    }
-
-    memset(color, -1, sizeof(color));
-    int ncom = find_component();
-    floyd();
-
-    for(int i = 0; i!= ncom; i++)
-        dia[i] = 0;
-
-    for(int i = 0; i!= n; i++)
-    {
-        maxDis[i] = 0;
-        for(int j = 0; j!= n; j++)
-        {
-            if(i!= j && color[i] == color[j])
-            {
-                maxDis[i] = max(maxDis[i], dis[i][j]);
-            }
-        }
-
-        dia[color[i]] = max(dia[color[i]], maxDis[i]);
-    }
-
-    double diameter = DINF;
-    for(int i = 0; i!= n; i++)
-        for(int j = 0; j!= n; j++)
-    {
-        if(color[i] == color[j])
-            continue;
-
-        double d1 = 0;
-        double d2 = 0;
-        for(int k = 0; k!= n; k++)
-        {
-            if(i != k && color[i] == color[k])
-                d1 = max(d1, dis[i][k]);
-
-            if(j != k && color[j] == color[k])
-                d2 = max(d2, dis[j][k]);
-        }
-
-        double dist = sqrt( (pes[i].x - pes[j].x) * (pes[i].x - pes[j].x)
-                           + (pes[i].y - pes[j].y) * (pes[i].y - pes[j].y) );
-
-        diameter = min(diameter,
-                       max(dist + d1 + d2,
-                           max(dia[color[i]], dia[color[j]])));
-    }
-
-    printf("%.6lf\n", diameter);
-
-    return 0;
-}
-```
-
-BTW，对复杂代码的掌控能力还是不够。。虽然这道题有了完整思路，但是写不出完整的代码，最后还是参考了题解才写完...]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-        <tag>DFS</tag>
-        <tag>Floyd</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 2.4.4 Bessie Come Home</title>
-    <url>/blog/2013/02/15/usaco-2-4-4/</url>
-    <content><![CDATA[
-带权边的Dijkstra
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: comehome
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-using namespace std;
-const int INF = 0x3f3f3f3f;
-const int M = 10000;
-const int N = 52;
-
-// Graph structure
-int n;
-int to[M], nxt[M], head[N];
-int w[M];
-bool vis[N];
-int e;
-int dist[N]; // Distance array
-struct cmp
-{
-    bool operator() (int a, int b)
-    {
-        return dist[a] > dist[b];
-    }
-};
-
-void init()
-{
-    memset(vis, false, sizeof(vis));
-    memset(head, -1, sizeof(head));
-    e = 0;
-}
-void addEdge(int u, int v, int c)
-{
-    to[e] = v;
-    nxt[e] = head[u];
-    w[e] = c;
-    head[u] = e++;
-}
-
-void addBiEdge(int u, int v, int c)
-{
-    addEdge(u, v, c);
-    addEdge(v, u, c);
-}
-
-void dijkstra(int src)
-{
-    // Reset distance array
-    memset(vis, false, sizeof(vis));
-    for(int i = 0; i!= n; i++)
-        dist[i] = INF;
-
-    priority_queue<int, vector<int>, cmp> que;
-    vis[src] = true;
-    dist[src] = 0;
-    que.push(src);
-    int pnt = src;
-    for(int i = 1; i!=n; i++)
-    {
-        for(int j = head[pnt]; j!= -1; j = nxt[j])
-        {
-            int v = to[j];
-            if(!vis[v] && dist[pnt] + w[j] < dist[v])
-            {
-                dist[v] = dist[pnt] + w[j];
-                que.push(v);
-            }
-        }
-        while(!que.empty() && vis[que.top()])
-            que.pop();
-        if(que.empty())
-            break;
-
-        pnt = que.top(); que.pop();
-        vis[pnt] = true;
-    }
-}
-
-set<char> cows;
-int r[N];
-bool indirectCmp(int a, int b)
-{
-    return dist[a] < dist[b];
-}
-
-int toIdx(char ch)
-{
-    if(ch != tolower(ch))
-        return ch - 'A';
-    else
-        return ch - 'a' + 26;
-}
-char toChar(int idx)
-{
-    if(idx < 26)
-        return idx + 'A';
-    else
-        return idx - 26 + 'a';
-}
-
-int main(int argc, char *argv[])
-{
-    freopen("comehome.in", "r", stdin);
-#ifndef USACO
-    freopen("comehome.out", "w", stdout);
-#endif // USACO
-
-    int p;
-    scanf("%d\n", &p);
-
-    n = N;
-    init();
-
-    while(p--)
-    {
-        char f, t;
-        int c;
-        scanf("%c %c %d\n", &f, &t, &c);
-        if(f == t)
-            continue;
-
-        bool flag = false;
-        for(int edge = head[toIdx(f)]; edge != -1; edge = nxt[edge])
-            if(to[edge] == (toIdx(t)))
-        {
-            w[edge] = min(w[edge], c);
-            flag = true;
-            break;
-        }
-        for(int edge = head[toIdx(t)]; edge != -1; edge = nxt[edge])
-            if(to[edge] == (toIdx(f)))
-        {
-            w[edge] = min(w[edge], c);
-            flag = true;
-            break;
-        }
-        if(flag)
-            continue;
-
-        addBiEdge(toIdx(f), toIdx(t), c);
-    }
-
-    dijkstra(toIdx('Z'));
-
-    for(int i = 0; i!= n; i++)
-        r[i] = i;
-
-    sort(r, r+n, indirectCmp);
-    for(int i = 1; i!= n; i++)
-    {
-        if(r[i] < 26)
-        {
-            printf("%c %d\n", toChar(r[i]), dist[r[i]]);
-            break;
-        }
-    }
-
-    return 0;
-}
-```]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-        <tag>Dijkstra</tag>
       </tags>
   </entry>
   <entry>
@@ -3043,6 +1777,363 @@ int main(int argc, char *argv[])
       </tags>
   </entry>
   <entry>
+    <title>USACO 2.4.4 Bessie Come Home</title>
+    <url>/blog/2013/02/15/usaco-2-4-4/</url>
+    <content><![CDATA[
+带权边的Dijkstra
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: comehome
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+using namespace std;
+const int INF = 0x3f3f3f3f;
+const int M = 10000;
+const int N = 52;
+
+// Graph structure
+int n;
+int to[M], nxt[M], head[N];
+int w[M];
+bool vis[N];
+int e;
+int dist[N]; // Distance array
+struct cmp
+{
+    bool operator() (int a, int b)
+    {
+        return dist[a] > dist[b];
+    }
+};
+
+void init()
+{
+    memset(vis, false, sizeof(vis));
+    memset(head, -1, sizeof(head));
+    e = 0;
+}
+void addEdge(int u, int v, int c)
+{
+    to[e] = v;
+    nxt[e] = head[u];
+    w[e] = c;
+    head[u] = e++;
+}
+
+void addBiEdge(int u, int v, int c)
+{
+    addEdge(u, v, c);
+    addEdge(v, u, c);
+}
+
+void dijkstra(int src)
+{
+    // Reset distance array
+    memset(vis, false, sizeof(vis));
+    for(int i = 0; i!= n; i++)
+        dist[i] = INF;
+
+    priority_queue<int, vector<int>, cmp> que;
+    vis[src] = true;
+    dist[src] = 0;
+    que.push(src);
+    int pnt = src;
+    for(int i = 1; i!=n; i++)
+    {
+        for(int j = head[pnt]; j!= -1; j = nxt[j])
+        {
+            int v = to[j];
+            if(!vis[v] && dist[pnt] + w[j] < dist[v])
+            {
+                dist[v] = dist[pnt] + w[j];
+                que.push(v);
+            }
+        }
+        while(!que.empty() && vis[que.top()])
+            que.pop();
+        if(que.empty())
+            break;
+
+        pnt = que.top(); que.pop();
+        vis[pnt] = true;
+    }
+}
+
+set<char> cows;
+int r[N];
+bool indirectCmp(int a, int b)
+{
+    return dist[a] < dist[b];
+}
+
+int toIdx(char ch)
+{
+    if(ch != tolower(ch))
+        return ch - 'A';
+    else
+        return ch - 'a' + 26;
+}
+char toChar(int idx)
+{
+    if(idx < 26)
+        return idx + 'A';
+    else
+        return idx - 26 + 'a';
+}
+
+int main(int argc, char *argv[])
+{
+    freopen("comehome.in", "r", stdin);
+#ifndef USACO
+    freopen("comehome.out", "w", stdout);
+#endif // USACO
+
+    int p;
+    scanf("%d\n", &p);
+
+    n = N;
+    init();
+
+    while(p--)
+    {
+        char f, t;
+        int c;
+        scanf("%c %c %d\n", &f, &t, &c);
+        if(f == t)
+            continue;
+
+        bool flag = false;
+        for(int edge = head[toIdx(f)]; edge != -1; edge = nxt[edge])
+            if(to[edge] == (toIdx(t)))
+        {
+            w[edge] = min(w[edge], c);
+            flag = true;
+            break;
+        }
+        for(int edge = head[toIdx(t)]; edge != -1; edge = nxt[edge])
+            if(to[edge] == (toIdx(f)))
+        {
+            w[edge] = min(w[edge], c);
+            flag = true;
+            break;
+        }
+        if(flag)
+            continue;
+
+        addBiEdge(toIdx(f), toIdx(t), c);
+    }
+
+    dijkstra(toIdx('Z'));
+
+    for(int i = 0; i!= n; i++)
+        r[i] = i;
+
+    sort(r, r+n, indirectCmp);
+    for(int i = 1; i!= n; i++)
+    {
+        if(r[i] < 26)
+        {
+            printf("%c %d\n", toChar(r[i]), dist[r[i]]);
+            break;
+        }
+    }
+
+    return 0;
+}
+```]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+        <tag>Dijkstra</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>USACO 2.4.3 Cow Tours</title>
+    <url>/blog/2013/02/15/usaco-2-4-3/</url>
+    <content><![CDATA[
+floyd + dfs染色。
+
+重点是添加新的边之后的field的直径等于
+
+1.原来两个field的直径
+2.新的边长加从它的两个端点可以延伸的最大长度
+
+这其中的最大值。
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: cowtour
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+#include<vector>
+#include<cmath>
+using namespace std;
+const int N = 150;
+const double DINF = 1e30;
+
+struct Point
+{
+    int x, y;
+} pes[N];
+
+int adj[N][N];
+int color[N];
+
+double dis[N][N];
+double maxDis[N];
+double dia[N];
+int n;
+
+void floodfill(int cur, int tag)
+{
+    color[cur] = tag;
+    for(int i = 0; i!= n; i++)
+    {
+        if(adj[cur][i] && color[i] == -1)
+        {
+            floodfill(i, tag);
+        }
+    }
+}
+
+int find_component()
+{
+    int cnt = 0;
+    for(int i = 0; i < n; i++)
+        if(color[i] == -1)
+            floodfill(i, cnt++);
+    return cnt;
+}
+
+double dist(int a, int b)
+{
+    if(!adj[a][b])
+        return DINF;
+
+    return sqrt((pes[a].x - pes[b].x) * (pes[a].x - pes[b].x)
+                + (pes[a].y - pes[b].y) * (pes[a].y - pes[b].y));
+}
+
+void floyd()
+{
+    for(int i = 0; i!= n; i++)
+        for(int j = 0; j!= n; j++)
+            dis[i][j] = dist(i, j);
+
+    for(int k = 0; k!= n; k++)
+        for(int i = 0; i!= n; i++)
+            for(int j = 0; j!= n; j++)
+                dis[i][j] = min(dis[i][j], dis[i][k] + dis[k][j]);
+}
+
+int main(int argc, char *argv[])
+{
+#ifdef ACM
+    freopen("in", "r", stdin);
+#else
+    freopen("cowtour.in", "r", stdin);
+    freopen("cowtour.out", "w", stdout);
+#endif // ACM
+
+    scanf("%d\n", &n);
+    for(int i = 0; i!= n; i++)
+    {
+        scanf("%d %d\n", &pes[i].x, &pes[i].y);
+    }
+    for(int i = 0; i!= n; i++)
+    {
+        char line[N + 1];
+        gets(line);
+        for(int j = 0; j!= n; j++)
+        {
+            adj[i][j] = (line[j] == '0'? 0 : 1);
+
+            dis[i][j] = dist(i, j);
+
+        }
+    }
+
+    memset(color, -1, sizeof(color));
+    int ncom = find_component();
+    floyd();
+
+    for(int i = 0; i!= ncom; i++)
+        dia[i] = 0;
+
+    for(int i = 0; i!= n; i++)
+    {
+        maxDis[i] = 0;
+        for(int j = 0; j!= n; j++)
+        {
+            if(i!= j && color[i] == color[j])
+            {
+                maxDis[i] = max(maxDis[i], dis[i][j]);
+            }
+        }
+
+        dia[color[i]] = max(dia[color[i]], maxDis[i]);
+    }
+
+    double diameter = DINF;
+    for(int i = 0; i!= n; i++)
+        for(int j = 0; j!= n; j++)
+    {
+        if(color[i] == color[j])
+            continue;
+
+        double d1 = 0;
+        double d2 = 0;
+        for(int k = 0; k!= n; k++)
+        {
+            if(i != k && color[i] == color[k])
+                d1 = max(d1, dis[i][k]);
+
+            if(j != k && color[j] == color[k])
+                d2 = max(d2, dis[j][k]);
+        }
+
+        double dist = sqrt( (pes[i].x - pes[j].x) * (pes[i].x - pes[j].x)
+                           + (pes[i].y - pes[j].y) * (pes[i].y - pes[j].y) );
+
+        diameter = min(diameter,
+                       max(dist + d1 + d2,
+                           max(dia[color[i]], dia[color[j]])));
+    }
+
+    printf("%.6lf\n", diameter);
+
+    return 0;
+}
+```
+
+BTW，对复杂代码的掌控能力还是不够。。虽然这道题有了完整思路，但是写不出完整的代码，最后还是参考了题解才写完...]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+        <tag>DFS</tag>
+        <tag>Floyd</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>USACO 3.1.1 Agri-Net</title>
     <url>/blog/2013/02/15/usaco-3-1-1/</url>
     <content><![CDATA[
@@ -3194,6 +2285,126 @@ int main(int argc, char *argv[])
         <tag>USACO</tag>
         <tag>MST</tag>
         <tag>Kruskal</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>POJ 2528 Mayor&#39;s posters</title>
+    <url>/blog/2013/02/16/poj-2528/</url>
+    <content><![CDATA[
+这一题多数用的是线段树+离散化，但是今天正好看到矩阵切割，所以就用矩阵切割试了一下。
+
+参考了 `http://www.2cto.com/kf/201209/156711.html` 的代码，进行了一些修改，个人感觉更简洁且比较容易理解。
+
+```cpp
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+#include<vector>
+#include<cmath>
+using namespace std;
+const int M = 100000;
+const int N = 10000;
+
+struct line
+{
+    int l, r;
+    int color;
+    line(int ll = 0, int rr = 0, int c = 0) : l(ll), r(rr), color(c) {}
+}post[M], cur;
+int tot;
+
+bool used[N];
+
+inline bool cross(const line& l1, const line& l2)
+{
+    return !(
+             (l1.l > l2.r)
+             || (l1.r < l2.l));
+}
+
+inline void add(const line& t)
+{
+    post[tot++] = t;
+}
+
+void cut(const line& t)
+{
+    if(t.l < cur.l)
+    {
+        add(line(t.l, cur.l-1, t.color));
+    }
+    if(t.r > cur.r)
+    {
+        add(line(cur.r+1, t.r, t.color));
+    }
+}
+
+
+int main(int argc, char *argv[])
+{
+#ifdef ACM_LOCAL // Local
+    freopen("in", "r", stdin);
+#else
+    #ifndef  ONLINE_JUDGE // not HDOJ / POJ
+    freopen("humble.in", "r", stdin);
+    freopen("humble.out", "w", stdout);
+    #endif
+#endif
+
+    int ncase;
+    scanf("%d", &ncase);
+    while(ncase--)
+    {
+        tot = 0;
+        int color = 0;
+        int n;
+
+        scanf("%d", &n);
+        while(n--)
+        {
+            scanf("%d %d", &cur.l, &cur.r);
+            cur.color = color++;
+
+            // 倒序，否则在cut操作中增加的线段也会再被检查一遍
+            for(int i = tot-1; i>= 0; i--)
+            {
+                if(cross(post[i], cur))
+                {
+                    cut(post[i]);
+                    post[i] = post[--tot];
+                }
+            }
+            add(cur);
+        }
+
+        memset(used, false, sizeof(used));
+        int cnt = 0;
+        for(int i = 0; i!= tot; i++)
+        {
+            if(!used[post[i].color])
+            {
+                used[post[i].color] = true;
+                cnt++;
+            }
+        }
+
+        printf("%d\n", cnt);
+    }
+
+    return 0;
+}
+```
+
+BTW，按说注释中提到的那个循环改成顺序的应该也可以的，只是会慢一些，但实际提交了却是RE。目前还不清楚原因。]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>POJ</tag>
+        <tag>Rect-Cutting</tag>
       </tags>
   </entry>
   <entry>
@@ -3557,10 +2768,799 @@ int main()
 ```]]></content>
       <tags>
         <tag>ACM</tag>
-        <tag>DFS</tag>
         <tag>BFS</tag>
+        <tag>DFS</tag>
         <tag>ForwardStar</tag>
         <tag>Functor</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>NJUPT 1362 汽车加油行驶问题</title>
+    <url>/blog/2013/12/23/njupt-1362/</url>
+    <content><![CDATA[
+嗯。。还是算法复习用到了的，竟然还有OJ上有这道题，所以过了一下
+
+参考是[Candesoft-BLOG](https://web.archive.org/web/20170922124931/http://www.candesoft.com/blog/?p=181)
+
+大体思路就是首先分点，记录同一位置不同剩余油量的花费。
+
+```cpp lineno=False
+int cost[N+1][N+1][K+1];
+```
+
+然后从起点开始一点一点扩展，分别判断有和没有加油站的情况走到4个方向上是否是更优的花费。有点儿类似Dijkstra最短路的感觉。
+
+```cpp
+#include <iostream>
+#include <queue>
+#include <cstring>
+#include <cstdio>
+#include <cmath>
+using namespace std;
+#define ll long long
+//template<typename T>
+//inline T min(const T& a, const T& b) { return a < b? a:b;}
+//template<typename T>
+//inline T max(const T& a, const T& b) { return a > b? a:b;}
+
+const int N = 100;
+const int K = 10;
+const int dirs[][2] = {{ -1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+struct Position
+{
+    int x, y, k;
+};
+
+queue<Position> que;
+int cm[N + 1][N + 1][K + 1];
+int map[N + 1][N + 1];
+int inqueue[N + 1][N + 1][K + 1];
+int n, k, a, b, c;
+
+bool isValid(int x, int y)
+{
+    if(x < 1
+            || x > n
+            || y < 1
+            || y > n)
+    {
+        return false;
+    }
+    return true;
+}
+
+void init()
+{
+    memset(cm, -1, sizeof(cm));
+    cm[1][1][k] = 0;
+    memset(map, 0, sizeof(map));
+    memset(inqueue, 0, sizeof(inqueue));
+    while(!que.empty())
+    {
+        que.pop();
+    }
+}
+
+void checkBetter(int x, int y, int k, int cost)
+{
+    // If is better to go to (x, y) from (p.x, p.y)
+    if(cm[x][y][k] == -1 || cm[x][y][k] > cost)
+    {
+        cm[x][y][k] = cost;
+        if(inqueue[x][y][k] == 0)
+        {
+            Position tem;
+            tem.x = x;
+            tem.y = y;
+            tem.k = k;
+            que.push(tem);
+            inqueue[tem.x][tem.y][tem.k] = 1;
+        }
+    }
+}
+
+int driveCar()
+{
+    Position pos;
+    pos.x = pos.y = 1;
+    pos.k = k;
+    inqueue[1][1][k] = 1;
+    que.push(pos);
+
+    while(!que.empty())
+    {
+        Position p = que.front();
+        que.pop();
+        inqueue[p.x][p.y][p.k] = 0;
+        for(int d = 0; d != 4; d++)
+        {
+            int dx = dirs[d][0], dy = dirs[d][1];
+            int x = p.x + dx, y = p.y + dy;
+
+            if(isValid(x, y))
+            {
+                int cost = cm[p.x][p.y][p.k];
+                if(dx < 0)
+                {
+                    cost += b;
+                }
+                if(dy < 0)
+                {
+                    cost += b;
+                }
+
+                // No station.
+                if(p.k > 0 && map[p.x][p.y] == 0)
+                {
+                    // If is better to go to (x, y) from (p.x, p.y)
+                    checkBetter(x, y, p.k - 1, cost);
+                }
+                // Has station, ether a new built one, or one already exists.
+                cost += a;
+                if(map[p.x][p.y] == 0)
+                {
+                    cost += c;
+                }
+                // Add fuel and check again
+                checkBetter(x, y, k - 1, cost);
+            }
+        }
+    }
+
+    int mincost = 0x7fffffff;
+    for(int i = 0; i <= k; i++)
+    {
+        if(cm[n][n][i] > 0 && mincost > cm[n][n][i])
+        {
+            mincost = cm[n][n][i];
+        }
+    }
+    return mincost;
+}
+
+int main()
+{
+#ifdef ACM_LOCAL
+    freopen("input.txt", "r", stdin);
+    //freopen("output.txt", "w", stdout);
+#endif // ACM_LOCAL
+
+    while(scanf("%d%d%d%d%d", &n, &k, &a, &b, &c) != EOF)
+    {
+        init();
+
+        for(int i = 1; i <= n; i++)
+            for(int j = 1; j <= n; j++)
+            {
+                scanf("%d", &map[i][j]);
+            }
+
+        printf("%d\n", driveCar());
+    }
+
+#ifdef ACM_LOCAL
+    printf("Used time: %lf\n", clock() / (double) CLOCKS_PER_SEC);
+#endif // ACM_LOCAL
+    return 0;
+}
+```
+
+
+速度还是挺快的：
+
+![Result](/assets/img/njupt-1362.png)
+
+不过Candesoft-BLOG里说的分层图最短路的没有仔细看。
+]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>NJUPT</tag>
+        <tag>NoteKeeping</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>全站启用HTTPS兼第一篇非测试文章</title>
+    <url>/blog/2015/12/08/full-https-now/</url>
+    <content><![CDATA[* 虽然一直在准备，然而没想到第一篇正式的文章会是这样呢(苦笑)。
+* 从买下域名开始，差不多已经一年了。
+    - 中间因为毕业设计还有出国，这件事就搁置了
+    - 最近受到[朋友](http://silentming.net/)刺激才重新开始准备
+        + 说起来友链部分也没有做呢
+* 果然开博客不是一件容易的事情
+    - 域名的调整
+        + 从Namecheap迁移到Cloudflare想要至少部分使用HTTPS
+        + 再从Cloudflare迁移回来，因为Cloudflare没法用自定义邮件服务，我的IP又正好处于黑名单不能自己搭邮件服务器
+    - 服务器的调整
+        + 通过[Let‘s encrypt](https://letsencrypt.org/)获得SSL证书，启用全站HTTPS (终于说到题目)
+        + 从Github Page转移到自己的服务器上，也是为了Let's encrypt的认证方便
+        + 也许以后还会重新转移到Cloudflare，毕竟自己的小服务器各地访问速度应该还是不如CDN加速的好
+    - 主题的修改
+        + 找到符合心意的主题不容易
+        + 现在的主题经过大幅度修改后还算可以(自认为)，最近真是前端技能猛长
+        + 目前主题还不完善，搜索功能导航栏等等还在建设中，以后有机会再完成吧
+        + 还是尽快开始写点儿东西会比较好
+    - i18n的处理现在还不完善
+        + 现在还是有点儿纠结究竟是做中文，英文还是两者
+        + 这个问题也是日后再处理吧，TODO列表永远在变长也是无可奈何不是么
+* 关于文章
+    - 一开始应该会先把很久之前刷ACM题的一些题解搬过来吧，至少充下场面什么的
+    - 然后是一些自己在做的pet project，想要做的idea的介绍，能吸引一些人气就好了 (虽然也没期待这儿会有什么人气就是了)
+    - 也许还会有一些关于我目前在进行的学业上的研究的记录，如果可以的话也会放上来
+    - 还有凭心情看情况的一些杂七杂八的东西
+* 关于这个list
+    - 曾经看了网上一个短篇推理小说里写到完全用list的方式来写blog，([这里](http://web.archive.org/web/20190425030216/https://www.douban.com/group/topic/20715065/)，原链接已经失效所以链了Google搜索的第一个结果)
+    - 简直就是不会组织语言还想写blog的我的救星啊
+    - 所以虽然不知道能坚持到什么时候，什么程度，还是决定试试看
+]]></content>
+      <tags>
+        <tag>https</tag>
+        <tag>ssl</tag>
+        <tag>meta</tag>
+        <tag>letsencrypt</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>GSoC 2016: LLDB Support for KDevelop</title>
+    <url>/blog/2016/04/22/gsoc-kdevelop-lldb-support/</url>
+    <content><![CDATA[
+I've always wanted to participate in the [Google Code of Summer](http://summerofcode.withgoogle.com/). It's cool and an super legitimate experience to put on CV, isn't it? Anyway, what's more exciting is that my first time proposal was accepted!
+
+So I think it might be a good chance to also post this on the blog, which may probably keeps me writing more things and make the blog more... I mean, make it less like unmaintained XD
+
+The big plan is, writing a series of articles as the project goes on and making them kind of status updates. Let see how far I can go though :P
+
+## Introduction
+Enabling KDevelop to use LLDB as a debugging backend, which would be especially useful on Max OS X and Windows, where gdb support is rather scarce, and it can also help people that want to switch to lldb on linux (like me!) by adding decent IDE support.
+
+## Project Goals
+LLDB support in similar feature-completeness as current GDB support. The user should be able to select what debugger to use intuitively on a per launch configuration base. The following function should be supported.
+
+- Debug session management: begin, kill, restart
+- Set breakpoints
+    * breakpoint list
+    * enable/disable breakpoints
+    * conditional breakpoints
+- Information inspection
+    * Frame Stack: threads, call stack
+    * Local variables
+    * Symbol info when hovering mouse over the symbol
+    * Disassembler
+    * Register
+- Debug commands: next, step, jump, run to the end of function, arbitrary lldb command
+- Attach to a running process
+- Examine core file
+- Remote debug
+- Drkonqi support
+
+## Implementation
+The whole work can be broken down to three major parts.
+
+- __Communication with LLDB__: Implement a wrapper class that hides all hassles communicating with LLDB and provide a consistent api that is agnostic to specific communication methods, be it inter-processes or direct library link.
+- __LLDB Specific Classes__: Implementation of LLDB specific controllers and manager classes. This includes `DebugSession` and friends, `*Controller` classes and config page factories. This part is higher level than the first one, but still remains LLDB specific, thus must be implemented separately from GDB variants.
+- __UI and Other__: Hook the UI with the LLDB backend built from the above two parts. This part has the potential to share a large amount of code with GDB. However, currently all UI widgets are bounded to GDB backend. Thus refactors on these classes are needed to split common code out.
+
+### Relation with current GDB Plugin
+Right now the debugger code in kdevplatform only provides very basic facilities to build a debug plugin. Most heavey works are still done in `GDBDebugger::CppDebuggerPlugin`. An investigation into the code shows that there are planty part of code that is debugger backend agnostic, and could be reused by LLDB plugin.
+
+The ideal/desired design would be extract all debugger backend agnostic into kdevplatform and let GDB and LLDB plugin built on top of that. But we risk breaking the existing GDB plugin which already does a good job. Therefore, I plan to first focus on implementation of LLDB plugin with a copy of all needed classes in kdevplatform, and only after the LLDB plugin reaches a rather mature state, shall we begin port GDB to use the new infrastructure.
+
+### Communication with LLDB
+This can be done by expose a interface class with all available lldb commands and internally delegate the command execution to one of the LLDB interface mentioned below. Other parts of the LLDB debugger plugin will rely solely on the interface class to post lldb commands/jobs. This design is similar to what is used in `GDBDebugger::CppDebuggerPlugin`. This is the foundation of all other parts of the plugin, so I plan to make this part solid by my best effect before moving on to the next part.
+
+#### Possible LLDB Interface to Use
+LLDB released LLDB-MI on 2014, and there is another project LLDBMI2 that does the same thing. Along with those, there is the good old C++ API. Further investigation and evaluation is needed to finally determine on which one to use. Here just list a brief description of each choise.
+
+- [LLDB-MI](https://www.codeplay.com/portal/lldb-mi-driver---part-1-introduction)
+    * Included in the LLDB source code, which means better support
+    * A good separation of input/factory/output
+    * Seems only support remote debugging
+    * Limited command implemented at the time of the blog written (might have been changed since then)
+- [LLDBMI2](https://github.com/freedib/lldbmi2)
+    * Seems to be a simple MI interface to LLDB, which is more lightweight than LLDB-MI
+    * Not official but actively maintained
+    * Only support local debugging and only support Mac OS X
+- [C++ API](https://lldb.llvm.org/cpp_reference/index.html)
+    * Directly link to LLDB, which should be fast and the API is mature
+    * Must find a way to protect ourselves from debugger crashes
+    * Write from scratch, can't reuse MI code for GDB
+
+### Implement LLDB Specific Classes
+These classes is higher level than the above, and is the major classes that teach KDevelop how to use LLDB to debug.
+
+`IDebugSession` represents a specific debug session with a debugger of some type. Currently GDBDebugger provides an implementation `DebugSession`, but it contains GDB specific code. The same applies to other classes such as `BreakpointController` and `FrameStackModel`.
+
+LLDB of course should be configured differently than GDB. Currently, the user can tune various options for GDB in the launcher configuration page. This should be extended to let the user change the debugger used for a particular debug launcher and configure separately.
+
+Here is a brief list of related classes
+
+- DebugSession
+    + BreakpointController
+    + VariableController
+    + FrameStackModel
+- ConfigPageFactory
+- Launcher and jobs
+    + DebugJob
+
+### Move non GDB Specific Classes to KDevPlatform
+As said above, the GDBDebugger plugin contains many non GDB specific code. Rather than rewrite the same thing for LLDB debugger plugin, I plan to reuse these code as much as possible. This includes UI widgets for different tool views, context menu items and dialogs. Drkonqi and the glue code between user action and `IDebugSession` methods are other parts that can be potentially reused.
+
+- UI
+    * ToolViews
+        + RegisterView
+        + DisassembleWidget
+        + GDBOutputWidget
+        + MemoryViewDlg
+    * Context Menu
+    * Dialogs
+        + DebugTracingDialog
+        + SelectCoreDialog
+        + ProcessSelection
+- Drkonqi
+- DebugSession management
+
+### PretteyPrinters
+These scripts are used to make C++/STL and Qt objects easier for the user to read. Currently I'm not sure if they are still needed for LLDB. If so, this might need to be ported to LLDB data formatters.
+
+### Tests
+The importance of tests can never be over emphasized. I'm going to start with the same unit tests as GDB when applicable and add other tests when find problems during the implementation.
+
+## Timeline
+
+### Milestones
+- __April 22__ (2 weeks): If accepted, I will start by contributing little bug fixes to KDevelop to get familiar with the code base. Besides that, the most work for this period will be investigating and playing with different ways to talk with lldb. It is important to have this period before actually starting coding, as the decision of which LLDB interface to use would affect the overall stability and quality of the plugin, and it deserves some careful thought.
+- __May 6__ (3.5 weeks): Around this time, I should have done some demos on talking to LLDB. Use this experience gained from previous weeks, I will start actually build the communication infrastructure with LLDB. This could be a totally rewrite from stratch or an extension of the previous demo depends on what method I choose.
+- __May 31__ (3 weeks): We should have a final communication infrastructure with LLDB (part 1) now. And based on that, I can start implement most of the important controllers and managers for the plugin, including `IPlugin`, `IDebugSession` and friends.
+- __June 21__ (4 weeks): Most of the important controllers and mangers (part 2) should have been implemented at this time. Although they may still contain stub methods which are related to UI setups and Drkonqi. I give this period the longest time because in my opinion, it is the UI that actually talks to users, and any small bug in it will frustrate them. Thus I not only need to implement them, but also polish them to some extent.
+- __July 19__ (4 weeks): The whole plugin should work for simple use cases by then. And the last 4 weeks are used to revise and finialize the code to fix any remaining bugs as well as move non GDB specific classes into kdevplatform.git. This period also serves as a buffer as we are always optimistic in estimating works and it always turns out to take longer!
+- __Augest 15__: Fine tune and bug fixes done, project finish.
+
+### Availability
+I will stay at the university for research during the summer break, which basically is another project to do. However, the time schedule for the research is flexible, and two project at the same time is the regular workload for a normal semaster. So I believe I can manage my time accrodingly and there shouldn't be a problem.
+
+## About me
+My name is Peifeng Yu, a master student at the University of Michigan majoring in Computer Science. I've been using KDE as my major desktop for years and really enjoy the amount of customization it allows. As a programmer, I use KDevelop for most of my projects because of its better support for CMake based projects (and yes, sometimes QtCreator if I'm using qmake ;-) ). I was excited when it first announced the integration with clang compiler. Now here's opportunity to integrate further with llvm toolchain and it would be exciting if I can contribute to it.
+
+As for the skills, I've been programming in C++ for about 5 years and it's my favorite language. I consider myself an experienced C++ programmer thanks to my experience on ACM/ICPC during my undergraduate, which sharpened my program skills and helped me gain more insight in algorithms.
+
+And I love Qt, which makes coding a pleasure. Although not worked on very big projects (That's why GSoC!), I have several little programs written in C++/Qt including my graduate project, which are all hosted on Github. Apart from that, I'm always curious about language implementation details and have read a lot about C++ and Qt internals. These knowledge seems unnecessary on the first sight, but they do help me handle tricky situations when the code goes wrong. CMake and Git are also my friends, which I use on a daily basis.
+
+Besides that, I have a strong background on all basic software related fields, such as algorithm, data structure, compiler, computer archetecture and operating systems, as learnt in my undergraduate (Software Engineering, Xi'an Jiaotong University) and graduate (Computer Science, University of Michigan) study.
+]]></content>
+      <tags>
+        <tag>c++</tag>
+        <tag>KDE</tag>
+        <tag>KDevelop</tag>
+        <tag>OpenSource</tag>
+        <tag>GSoC2016</tag>
+        <tag>LLDB</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>GSoC 2016: Communicating with LLDB</title>
+    <url>/blog/2016/05/17/gsoc-communicating-with-lldb/</url>
+    <content><![CDATA[
+It has been a few weeks since the announcement of accepted projects. And I've been working on finding the most suitable solution to communicate with LLDB in KDevelop. In this article, I'd first give various choices to talk to LLDB, then evaluate these methods based on the current KDevelop debugger support and finally conclude with my final decision about which way to go.
+
+### Available communication methods
+
+As mentioned in my {% post_link gsoc-kdevelop-lldb-support proposal %}, there are mainly three ways to talk to LLDB in a debug session.
+
+- Use [GDB Machine Interface](https://sourceware.org/gdb/onlinedocs/gdb/GDB_002fMI.html#GDB_002fMI)
+	* LLDB-MI implementation which exists in LLDB source tree
+	* LLDBMI2, which is a third party implementation that has a simpler and smaller code base
+- Use C++ interface directly
+
+Yes, I meant the *GDB* Machine Interface, and here's a little background.
+
+> MI is a line-based machine-oriented text interface to a debugger. The Gnu GDB debugger offers a reference implementation of MI emission. The MI interface is quickly becoming a de facto standard for integrating debuggers into a variety of environments.  *(From Debugger Machine Interface Wiki)*
+
+Being said that, the design decision about how we talk to LLDB is critical that affects the stability, maintainability and extensibility of the KDevelop debugger support. Thus it deserves careful assessment about the advantages and disadvantages.
+
+### Advantages and disadvantages
+
+Currently, KDevelop is using the MI to talk to GDB to provide debugging support in IDE. So using the same MI method talking to LLDB has the advantage of large percentage of code reusing.
+
+On the other hand, Neither choices (LLDB-MI, LLDBMI2) is a comprehensive nor complete implementation, which might lead to difficulties if we must use something not yet implemented.
+
+Linking directly to the C++ API avoids this problem completely, as it is the official API supported from the beginning. The drawback of direct linking is also non-negligible, however, as we can't easily protect ourselves from debugger crashes. This can be a problem, because one reason we are debugging a program is to find why it crashes, and it's not rare to see the debugee also turns the debugger into a unstable state.
+
+The following table summarizes the pros and cons of each choices.
+
+Method | Advantages | Disadvantages
+:---: | :---: | :---:
+C++ API | Official support, Feature complete | Can't reuse code with GDB, Debugger crash also crashes the IDE
+LLDB-MI | Official support, Code reuse with GDB | Feature incomplete, only support remote debugging
+LLDBMI2 | Actively developed | Only works on OSX, only support local debugging
+
+
+Let's talk about each of these. For the C++ API, it's the most promising one if we can somehow figure out how to do crash protection. The problem with that is, the most reliable way to protect ourselves is to move the library out-of-process. That is exactly what the Machine Interface does, and I don't feel like reinventing the wheel.
+
+The biggest issue with LLDB-MI is that only basic MI commands are implemented. However, the MI specification accepts arbitrary normal user commands to address this problem and fortunately LLDB-MI supports this feature. Except for the incomplete feature, LLDB-MI only supports remote debugging. For those not familiar with remote debugging,
+
+> Remote debugging refers to the act of debugging a process which is running on a different system, than the debugger itself. We shall refer to the system running the debugger as the local system, while the system running the debugged process will be the remote system.  *(From [Remote debugging with LLDB](http://lldb.llvm.org/remote.html))*
+
+While this sounds like a serious problem, it isn't. Because **LLDB on Linux and OSX uses the remote debugging stub even when debugging a process locally**.
+The support for Windows is unclear though. And I don't know whether it's easy or not to launch a remote debugging session on Windows.
+
+The actively developed LLDBMI2 is a third party implementation of the MI specification, while it seems promising, the hard limitation of only support OSX makes it not suitable for a cross-platform IDE like KDevelop.
+
+### Final decision
+All these three methods talking to LLDB have their own pros and cons. However the LLDB-MI implementation seems providing most benefits while there are solutions to its short comes. Thus I'll go with the LLDB-MI. As this blog is written, I already have a preliminary implementation of LLDB-MI parser, which shares a large portion of code with the existing GDB/MI parser. There are issues though, as the LLDB-MI doesn't correctly output debugger output using stream. But I'm working on it and should be able to solve these later.
+
+That all about it. I'll keep you posted once I have something working and see you next time!]]></content>
+      <tags>
+        <tag>c++</tag>
+        <tag>KDE</tag>
+        <tag>KDevelop</tag>
+        <tag>OpenSource</tag>
+        <tag>GSoC2016</tag>
+        <tag>LLDB</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>GSoC 2016: Mid-term Evaluation</title>
+    <url>/blog/2016/06/29/gsoc-midterm-evaluation/</url>
+    <content><![CDATA[
+Time ticks away really fast if you keep yourself busy. I always thought there
+are planty of time for GSoC, but now half of it has already passed. With my university research, I'm actually more occupied and productive than I was in the last semester :P
+
+## Code, and more code
+
+Lots of code, that's what GSoC means, at least in my opinion. That's exactly something I love. From time to time, I just feel like writing some code, for a somewhat big project, for something useful.
+
+So that I can dig into the large code base, figuring out the relationships among classes, and then learn about the differences between the current design and the one I would architect, were I making the decision. This is definitely something I'm eager to experience.
+
+In addition, the version history itself would tell good stories. Tracking down one particular file and seeing it evolves over the years, you'll be surprised to find out that the code isn't static anymore and there're others' efforts behind the scene continuously improving it, especially when reading through commit logs.
+
+That's the amazing feeling GSoC gives me, plus the additional benefit to contribute to the open source community.
+
+## Community, and more communication
+
+While I did submit a few patches to open source projects previously, I never deeply involved in any related communities, just floated around and feeling afraid of talking to others. With GSoC, one is forced to interact with the community and get more involved. The best part of this is that I don't fear talking to the public anymore, and only then did I meet many nice people.
+
+My mentor Aleix has been so patient and kindly reviewed my sometimes large RR. When my commit broke the master branch, René and Kevin helped me debug and fix the issue. Big thanks to all of you!
+
+Only when you are actually participate in the workflow, could you begin to know how it's different from what you have learnt from textbook. The way working with the community is really a valuable experience for my study and work.
+
+The most challenging part of communicating with others is that, as a non-native English speaker, it takes time to be familiar with and accustomed to various conventions used in communication, like mailing list, IRC and review boards. And I have to double check every time to make sure I'm using appropriate words and being polite. However, this is also a great practice for me to learn English. After all, you can only learn a language by using it.
+
+## Test, with more coverage
+Enough words about non technical things. I really had a hard time coming up this many words. Let's talk about something _technical_.
+
+Unit testing, this is what I'm doing for a week or so. The basic infrastructure for lldb plugin was finished a few weeks ago, and I'm in a stage fixing various failing parts due to lldb-mi not conforming to the specification. There are some commands not implemented, and some others incorrectly implemented. I have to find ways to workaround these before it's in a good shape to have a UI, not too far away though.
+
+There are about two months left as the second-half of summer. And it's good to know I'm not running late too much behind my initial schedule XD. Will keep working anyway. Let's enjoy the summer and coding!
+]]></content>
+      <tags>
+        <tag>KDE</tag>
+        <tag>OpenSource</tag>
+        <tag>GSoC2016</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Build KDevelop Against Custom KDevPlatform</title>
+    <url>/blog/2016/08/03/build-kdevelop-against-custom-kdevplatform/</url>
+    <content><![CDATA[
+{% note info %}
+2018.3.20:
+Now KDevPlatform repo is merged into the KDevelop repo, and there is no need to go through the steps mentioned in this post to get things working.
+However, the [last section](#run-newly-built-kdevelop) still applies in order to not load plugins from the system-wide KDevelop installation.
+{% endnote %}
+
+KDevelop is tightly coupled with KDevPlatform and from time to time you need to hack them both when developing. But then without caution, you'll link against the system bundled KDevPlatform libraries and spend the whole day trying to find out why the hall the code you wrote didn't have any effects.
+
+That's annoying and here's how to make sure you are linking to the right copy.
+
+#### Compile & Install KDevPlatform
+Your awesome super hacked KDevPlatform need to be compiled and installed to somewhere first, say `~/stage`. Don't install it to any standard path like `/usr` or `/usr/local` just to avoid messing with the rest of the system. As a rule of thumb, if you need sudo privilege when doing `make install`, then you probably should consider somewhere else.
+
+```bash preset=shell
+mkdir build && cd build
+cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=~/stage ..
+make install
+```
+
+This should give you bunch of files in `~/stage`, like `bin`, `include`, `lib64` and `share`, somewhat similar to your system root.
+
+#### Compile & Install KDevelop
+cmake makes life easier by its `find_package` mechanism that automatically find required libraries for you. But sometime you need more control over that.
+
+What `find_package` actually does is to find a cmake file provided by the library you required that can configure itself. (read the [doc](https://cmake.org/cmake/help/latest/command/find_package.html) if you are interested in the exact detailed procedure). In our case, the files are:
+
+```bash preset=shell output=2-7
+tree ~/stage/lib64/cmake/KDevPlatform
+~/stage/lib64/cmake/KDevPlatform
+├── KDevPlatformConfig.cmake
+├── KDevPlatformConfigVersion.cmake
+├── KDevPlatformMacros.cmake
+├── KDevPlatformTargets.cmake
+└── KDevPlatformTargets-debug.cmake
+```
+
+We just need a way to tell cmake where they are by appending that path to `CMAKE_PREFIX_PATH` when configuring KDevelop.
+
+```bash preset=shell output=3-5
+mkdir build && cd build
+cmake -DCMAKE_PREFIX_PATH=~/stage/lib64/cmake \
+                         -DCMAKE_BUILD_TYPE=Debug \
+                         -DCMAKE_INSTALL_PREFIX=~/stage \
+                         ..
+make install
+```
+
+This way cmake will find your newly built KDevPlatform.
+
+__Hint__: you can locally change KDevPlatform version to a higher number than the one in the system and modify KDevelop to require at least that number. Then you can be sure that you are building against the custom build of KDevPlatform.
+
+#### Run Newly Built KDevelop
+In order to run KDevelop built this way, you have to specify various paths so that system can load correct version of dynamic libraries and kdevelop itself can find its data in correct place.
+
+```bash preset=shell output=2-4
+env QT_PLUGIN_PATH=~/stage/lib64/plugins \
+                       LD_LIBRARY_PATH=~/stage/lib64 \
+                       XDG_DATA_DIRS=~/stage/share:$XDG_DATA_DIRS \
+                       ~/stage/bin/kdevelop
+```
+]]></content>
+      <tags>
+        <tag>c++</tag>
+        <tag>KDE</tag>
+        <tag>KDevelop</tag>
+        <tag>OpenSource</tag>
+        <tag>cmake</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>GSoC 2016: Current Status of LLDB Plugin for KDevelop</title>
+    <url>/blog/2016/08/03/gsoc-kdevelop-lldb-status/</url>
+    <content><![CDATA[
+{% note info %}
+2017.1.6:
+Some of the bugs are fixed, see [here](https://reviews.llvm.org/D24711)
+{% endnote %}
+
+{% note info %}
+2016.9.2: Update known issues and upstream bugs
+{% endnote %}
+
+{% note info %}
+2016.8.22: Update known issues
+{% endnote %}
+
+{% note info %}
+2016.8.14: Update feature matrix and known issues
+{% endnote %}
+
+After several months' working, LLDB plugin is now usable for basic debugging use cases. There are less than two weeks left, and it's time to do a overall status update for the LLDB plugin.
+
+### Config Page
+
+Using LLDB as the debugger backend is as easy as using the good old GDB debugger. Simply selecting `LLDB` in the combox at the top-right corner when editing the debug launch configuration should get things work in most normal cases.
+
+![LLDB Config Page](/assets/img/gsoc-kdevelop-lldb-status-lldbconfigpage.png "LLDB Config Page")
+
+Additionally, you can set `Debugger Executable` pointing to a specific version of `LLDB`. Note that this path should point to the `lldb-mi` executable, which is usually in the same folder as the normal `lldb` executable. Should you need any special configuration, `Arguments` and `Environment` let you fine tune the running environmnet of `LLDB`.
+
+For common options, `Config script` lets you execute almost any command right after the debugger starts up. `Break on start` and `Start debugger with` (the same as `GDB`) options also come in handy.
+
+The remote debugging part has been reworked and is largely simplified compared to the `GDB` one. You only need to start the remote debugging server (`lldb-server gdbserver`) and set hostname and port in the config page along with a writable folder on the remote machine. KDevelop will take care of uploading and starting your program.
+
+### Debugging
+
+After started the debug session, you will be taken to the familiar KDevelop debug mode, with similar tool views available, backed by `LLDB`.
+
+Variables and Framestack tool views should work as expected. In case you need to execute some complex command directly in `LLDB`, there's the reworked Debugger Console.
+
+![Debug Session using LLDB](/assets/img/gsoc-kdevelop-lldb-status-debugging.png "Debug Session using LLDB")
+
+!!! info "Tips"
+    There's a "repeat" mode in the Debugger Console. If you check the small button left to the command edit, you can press enter directly to repeat the last command.
+
+## Feature Implementation Status
+
+| Feature | Working | Note |
+|:-------:|:------:|:----:|
+| Execution control | Yes | - |
+| Break points | Partial | With caveats, see [Known Issues](#known-issues) |
+| Frame stack list | Yes | - |
+| Symbol info when hover | Yes | - |
+| Variables & Expressions | Yes | see [Known Issues](#known-issues) |
+| Pretty Printer & Unicode | Yes | - |
+| Multi-threaded debugee | Yes | With `LLDB` latest trunk version, (svn265858, at the time of writting) |
+| Debugger console | Yes | See [Known Issues](#known-issues) |
+| Remote debugging | Yes | Only tested on localhost, see [Known Issues](#known-issues) |
+| Disassembly/Register view | No | Missing necessary command in `lldb-mi`: [Bug 28718][], [Bug 28859][] |
+| Memory view | No | - |
+| Watch points | No | - |
+| Attach to process | No | Due to [Bug 28858][] |
+| Examine core file | No | Implemented, not accessible from UI, not tested yet |
+| Drkonqi support | No | Implemented, not tested yet|
+
+### Known Issues
+- Debugger console
+    + Debugger CLI stdout isn't shown, due to [Bug 28026][]
+- Remote debugging
+    + When using `lldb-server gdbserver` as remote server, server exits once debug session ended.
+    + When using `gdbserver` as remote server
+        - Remote work path can't contain space
+        - Can't actually start inferior
+- Variables view
+    + <del>Variables and expression won't get updated when their values change, possibly due to `lldb-mi` doesn't report them in the `changelist` result.</del>
+    + Variables may not be updated when jumping between frames and threads, due to [Bug 28621][]
+- Breakpoints
+    + Pending breakpoints doesn't work ([Bug 28702][], [Bug 28703][]), as well as anything relies on it, i.e. ~break on start~ (break on start is fixed to work even without pending breakpoint support) .
+        - Can still manually set pending breakpoints
+    + Breakpoint hit count is not updated timely ([Bug 28860][])
+    + No watchpoint support
+        - Can still manually add watch point
+- Changing working directory has no effect ([Bug 30265][])
+
+### Upstream Bugs
+Actually most non-working issues are due to some kind of upstream bugs in `lldb-mi`. There's a `debugers/lldb/TODO.txt` in the repo which contains more detailed description of current limitations and link to related LLDB bug reports. But here's a quick list of opening bugs.
+
+Some of these bugs already have patch available, so be sure to check out their bugzilla page.
+
+- [Bug 25000][] - lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")
+- <del>[Bug 28026][] - LLDB-MI doesn't properly output CLI command response using console-stream-output stream</del>
+- [Bug 28621][] - lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event
+- [Bug 28698][] - [lldb-mi] -break-insert with -f (pending flag) requires additional parameter
+- [Bug 28702][] - LLDB-MI: pending break point set with command break-insert -f doesn't get resolved
+- [Bug 28703][] - LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)
+- <del>[Bug 28718][] - LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show</del>
+- [Bug 28857][] - LLDB-MI: break-enable doesn't enable specified breakpoints
+- [Bug 28858][] - LLDB-MI: no notification about process stopped if attaching to a process
+- [Bug 28859][] - LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter
+- [Bug 28860][] - LLDB-MI: no breakpoint-modified notification when a breakpoint is hit
+- <del>[Bug 30265][] -  LLDB-MI: environment-cd doesn't change working directory for inferior</del>
+
+[Bug 25000]: https://llvm.org/bugs/show_bug.cgi?id=25000 'lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")'
+[Bug 28026]: https://llvm.org/bugs/show_bug.cgi?id=28026 "LLDB-MI doesn't properly output CLI command response using console-stream-output stream"
+[Bug 28621]: https://llvm.org/bugs/show_bug.cgi?id=28621 "lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event"
+[Bug 28698]: https://llvm.org/bugs/show_bug.cgi?id=28698 "[lldb-mi] -break-insert with -f (pending flag) requires additional parameter"
+[Bug 28702]: https://llvm.org/bugs/show_bug.cgi?id=28702 "LLDB-MI: pending break point set with command break-insert -f doesn't get resolved"
+[Bug 28703]: https://llvm.org/bugs/show_bug.cgi?id=28703 "LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)"
+[Bug 28718]: https://llvm.org/bugs/show_bug.cgi?id=28718 "LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show"
+[Bug 28857]: https://llvm.org/bugs/show_bug.cgi?id=28857 "LLDB-MI: break-enable doesn't enable specified breakpoints"
+[Bug 28858]: https://llvm.org/bugs/show_bug.cgi?id=28858 "LLDB-MI: no notification about process stopped if attaching to a process"
+[Bug 28859]: https://llvm.org/bugs/show_bug.cgi?id=28859 (LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter)
+[Bug 28860]: https://llvm.org/bugs/show_bug.cgi?id=28860 "LLDB-MI: no breakpoint-modified notification when a breakpoint is hit"
+[Bug 30265]: https://llvm.org/bugs/show_bug.cgi?id=30265 "LLDB-MI: environment-cd doesn't change working directory for inferior"
+]]></content>
+      <tags>
+        <tag>c++</tag>
+        <tag>KDE</tag>
+        <tag>KDevelop</tag>
+        <tag>OpenSource</tag>
+        <tag>GSoC2016</tag>
+        <tag>LLDB</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>GSoC 2016: LLDB Support for KDevelop - Final Report</title>
+    <url>/blog/2016/08/20/gsoc-kdevelop-lldb-final-report/</url>
+    <content><![CDATA[
+## Introduction
+The aim of this post is to provide an insight into various aspects of the LLDB plugin, so that it is better understood, and can be used by more people. Should anyone want to improve it or add more features, he/she will also find useful technical details here.
+
+In general, the LLDB plugin teaches KDevelop to talk to the standalone LLDB MI Driver (`lldb-mi`), so that it's possible to use LLDB as an alternative debugger backend for KDevelop.
+
+The rest of the post is orgainzed as follow
+
+- [Setting Up](#setting-up) provides necessary information on how to get everything work from source code
+- [Features](#features) gives a detailed description of available features implemented in the LLDB plugin
+- [Roadmap](#roadmap) lists some future works.
+
+## Setting Up
+
+### Custom Build of LLDB
+First thing first, you need a working LLDB before you can use it inside KDevelop. For the LLDB MI Driver (`lldb-mi`), while it's a standalone executable, its code is inside the LLDB repository and thus should come with a normal `LLDB` installation.
+
+However, as the current release of LLDB MI Driver contains several bugs, you have to build LLDB from source, with patches applied. Please refer to [Building LLDB](https://lldb.llvm.org/resources/build.html) for more detailed information on how to compile.
+
+To apply patches, after checking out the source code, run
+```bash preset=shell
+cd llvm/tools/lldb/tools/lldb-mi
+patch -i /path/to/patch.patch
+```
+
+Right now, only the patch for [Bug 28026][] is mandatory for stable reason, but there are patches fixing other minor problems available, too, please refer to {% post_link gsoc-kdevelop-lldb-status Current Status of LLDB Plugin for KDevelop %}
+for a complete list.
+
+[Bug 28026]: https://llvm.org/bugs/show_bug.cgi?id=28026 "LLDB-MI doesn't properly output CLI command response using console-stream-output stream"
+
+### Build KDevelop From Source
+While the LLDB plugin has been merged into the master branch in [KDevelop repository](https://invent.kde.org/kdevelop/kdevelop), it is not included in any release yet, so you need to build KDevelop from source. You can find step-by-step guides on [the community wiki](https://community.kde.org/KDevelop/HowToCompile_v5). Also, if you don't want to use `kdesrc-build`, be sure to refer to {% post_link build-kdevelop-against-custom-kdevplatform my post%} for how to avoid messing up with system installed KDevelop.
+
+## Features
+This section gives a detailed introduction for important features.
+
+### Config Page
+As already covered in my {% post_link gsoc-kdevelop-lldb-status previous post %}, the LLDB plulgin provides the same configuration interface as the good old GDB one. When editing a Debug configuration, the combox at the top-right corner in the Edit Launch Configuration dialog lets you select either GDB or LLDB as backend.
+
+![LLDB Config Page](/assets/img/gsoc-kdevelop-lldb-status-lldbconfigpage.png "LLDB Config Page")
+
+While the defaults should work in most cases, the LLDB backend is configurable in many aspects. Options are grouped into three categories.
+
+- __Debugger__: settings about where to find the debugger executable and how to launch it.
+- __Options__: settings that control various behaviors during a debugging session.
+- __Remote Debugging__: settings specific to remote debugging.
+
+| __Setting name__ | __Default value__ | __What does it do?__ |
+|:-----------------|:------------------|:---------------------|
+| `Debugger executable` | `lldb-mi` in PATH | The LLDB MI Driver executable[^1] |
+| `Arguments` | Empty | Command line arguments passed to the LLDB MI Driver when launching |
+| `Environment` | Default Profile | Environment variables for the LLDB MI Driver (__not__ for the inferior) |
+| `Inherit system environment` | Yes | Whether inherit system environment variables when launching the LLDB MI Driver |
+| `Config script` | Empty | This script is sourced by LLDB right before launching the inferior[^2]|
+| `Break on start` | No | Whether stop at the entry point of the program when launching the inferior |
+| `Start debugger with` | `Application Output` | Which tool view should be raised up when staruing the debugging session. Available options are `Application Output`, `Framestack`, `LLDB Console`. |
+| `Remote Debugging` | No | Do remote debugging or not |
+| `Remote server` | Empty | The address of the remote debugging server, in the form `host:port`[^3] |
+| `Remote work path` | Empty | A writable directory on the remote machine. Compiled inferior would be put into this directory for executing on the remote machine |
+
+[^1]: The executable for the LLDB MI Driver is `lldb-mi`, which usually can be found in the same directory as the main `lldb` executable.
+[^2]: This happens after all internal commands issued by KDevelop, so you have chance to change every settings available in LLDB. But be careful because KDevelop relies on several settings to work properly.
+[^3]: While LLDB uses GDB Remote Protocol, it's only compatible with LLDB's own implementation, which can be launched by the command line `lldb-server gdbserver`. See {% post_link gsoc-kdevelop-lldb-status#known-issues Known Issues %} for more information.
+
+### Breakpoints
+Breakpoints is a must for any debugging tool to be useful. And the LLDB-powered debugging backend also provides good breakpoint support. Apart from setting breakpoints by clicking on the left side of the source file, the breakpoints tool view shows all breakpoints in the project as usual.
+
+![Breakpoints Tool view](/assets/img/gsoc-kdevelop-lldb-breakpoints.png "Breakpoints Tool view")
+
+### Framestack
+Easily getting lost when debugging multi-threaded program? Framestack tool view comes to rescue. Navigating among threads and frames is as easy as clicking the corresponding item. A little difference from GDB is, low level functions like `_start` and `__libc_start_main` are also shown in the list.
+
+![Framestack tool view](/assets/img/thumb_gsoc-kdevelop-lldb-framestack.png "Framestack tool view")
+
+### Variables
+The variables tool view shows local variables in the current frame, as well as values of manually set watches. Thanks to the newly written data formatter (equivalent to pretty printers in GDB), the LLDB backend understands common `STL` and `Qt` types, as well as a few `KDE` types. This means, `std::string` and `QString` are shown as string. Array-like types (various list/vector) and dictionary-like types (various map/set) are also shown in a human readable format.
+
+{% note info %}
+#### Unicode values and byte array
+Unicode values are safely escaped and unescaped when transfered between KDevelop and the LLDB MI Driver, this means they can be correctly displayed in the UI, rather than showing garbage symbols as the case for pretty printers in GDB.
+{% endnote %}
+
+![Variables tool view](/assets/img/thumb_gsoc-kdevelop-lldb-variables.png "Variables tool view")
+
+By hovering mouse on a variable name in the source file, it's value is revealed in a popup, correctly formatted. Clicking `Watch this` adds this variable as a manually set watch. Unfortunately, `Stop on change` doesn't work yet, due to the lack of necessary commands in the LLDB MI Driver.
+
+![Hover over a symbol](/assets/img/gsoc-kdevelop-lldb-hover.png "Hover over a symbol")
+
+{% note info  %}
+#### Using data formatter scripts outside KDevelop
+The data formatter scripts bundled are not specific to KDevelop, and can actually be used directly in plain LLDB CLI. Just import the corresponding script `command script import /path/to/formatter/qt.py`, and you'll get the same pretty formatted variables in plain command line.
+
+The scripts usually can be found in `/usr/share/kdevlldb/formatters` after the installation of KDevelop, or you can get the latest git version in the [repository](https://invent.kde.org/kdevelop/kdevelop), they are in `plugins/lldb/formatters`.
+{% endnote %}
+
+### Debugger Console
+The debugger console is totally reworked. The new 'repeat' mode can save you a few types if you want to resend the last command.
+
+![Debugger console](/assets/img/gsoc-kdevelop-lldb-debuggerconsole.png "Debugger console")
+
+### Remote Debugging
+Remote debugging has also been redesigned and should be easier to use. The configuration is largely simplified. After specifying the address to the remote debugging server and a writable working directory, KDevelop will take care of uploading and starting the inferior.
+
+### Known limitations
+However, there are {% post_link gsoc-kdevelop-lldb-status#known-issues a few limitations %} in this version.
+That post also has a comprehensive list of {% post_link gsoc-kdevelop-lldb-status#upstream-bugs related bug reports %} in LLDB.
+
+## Roadmap
+Other than finishing up missing functionalities in the LLDB plugin, the TODO list is as follow:
+
+- Get bugs in lldb-mi fixed
+- Global debug config for attach to process and examine core file
+
+For a comprehensive technical TODO list, please refer to `plugins/lldb/TODO.txt` in the [repository](https://invent.kde.org/kdevelop/kdevelop/-/blob/master/plugins/lldb/TODO.txt)
+]]></content>
+      <tags>
+        <tag>c++</tag>
+        <tag>KDE</tag>
+        <tag>KDevelop</tag>
+        <tag>OpenSource</tag>
+        <tag>GSoC2016</tag>
+        <tag>LLDB</tag>
       </tags>
   </entry>
 </search>
