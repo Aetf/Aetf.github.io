@@ -228,14 +228,3 @@ publist:
 ## dependency: hexo-clean-css
 clean_css:
     level: 2
-
-# Deployment
-## Docs: https://hexo.io/docs/deployment.html
-deploy:
-    type: rsync
-    host: archvps.hosts.unlimited-code.works
-    user: aetf
-    root: /mnt/storage/webroot/blog
-    port: 59901
-    delete: true
-    verbose: true
