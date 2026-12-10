@@ -42,3 +42,8 @@ material-icons-mixin()
 @import 'page'
 @import 'math'
 @import 'prism'
+
+// The sidebar author links' dots take the colour the page draws in the
+// browser (lib/injectors/author_dots.js); until it is drawn, the link's own.
+.links-of-author a::before
+    background: var(--links-of-author-dot, currentColor)
