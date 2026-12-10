@@ -50,6 +50,7 @@ custom_file_path:
   head: custom/head.njk
   postMeta: custom/post-meta.njk
   bodyEnd: custom/body-end.njk
+  mixin: custom/styles/mixin.styl
   style: custom/styles/index.styl
   variable: custom/styles/variable.styl
 
