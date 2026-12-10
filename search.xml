@@ -1122,6 +1122,131 @@ That all about it. I'll keep you posted once I have something working and see yo
       </tags>
   </entry>
   <entry>
+    <title>GSoC 2016: Current Status of LLDB Plugin for KDevelop</title>
+    <url>/blog/2016/08/03/gsoc-kdevelop-lldb-status/</url>
+    <content><![CDATA[
+{% note info %}
+2017.1.6:
+Some of the bugs are fixed, see [here](https://reviews.llvm.org/D24711)
+{% endnote %}
+
+{% note info %}
+2016.9.2: Update known issues and upstream bugs
+{% endnote %}
+
+{% note info %}
+2016.8.22: Update known issues
+{% endnote %}
+
+{% note info %}
+2016.8.14: Update feature matrix and known issues
+{% endnote %}
+
+After several months' working, LLDB plugin is now usable for basic debugging use cases. There are less than two weeks left, and it's time to do a overall status update for the LLDB plugin.
+
+### Config Page
+
+Using LLDB as the debugger backend is as easy as using the good old GDB debugger. Simply selecting `LLDB` in the combox at the top-right corner when editing the debug launch configuration should get things work in most normal cases.
+
+![LLDB Config Page](/assets/img/gsoc-kdevelop-lldb-status-lldbconfigpage.png "LLDB Config Page")
+
+Additionally, you can set `Debugger Executable` pointing to a specific version of `LLDB`. Note that this path should point to the `lldb-mi` executable, which is usually in the same folder as the normal `lldb` executable. Should you need any special configuration, `Arguments` and `Environment` let you fine tune the running environmnet of `LLDB`.
+
+For common options, `Config script` lets you execute almost any command right after the debugger starts up. `Break on start` and `Start debugger with` (the same as `GDB`) options also come in handy.
+
+The remote debugging part has been reworked and is largely simplified compared to the `GDB` one. You only need to start the remote debugging server (`lldb-server gdbserver`) and set hostname and port in the config page along with a writable folder on the remote machine. KDevelop will take care of uploading and starting your program.
+
+### Debugging
+
+After started the debug session, you will be taken to the familiar KDevelop debug mode, with similar tool views available, backed by `LLDB`.
+
+Variables and Framestack tool views should work as expected. In case you need to execute some complex command directly in `LLDB`, there's the reworked Debugger Console.
+
+![Debug Session using LLDB](/assets/img/gsoc-kdevelop-lldb-status-debugging.png "Debug Session using LLDB")
+
+!!! info "Tips"
+    There's a "repeat" mode in the Debugger Console. If you check the small button left to the command edit, you can press enter directly to repeat the last command.
+
+## Feature Implementation Status
+
+| Feature | Working | Note |
+|:-------:|:------:|:----:|
+| Execution control | Yes | - |
+| Break points | Partial | With caveats, see [Known Issues](#known-issues) |
+| Frame stack list | Yes | - |
+| Symbol info when hover | Yes | - |
+| Variables & Expressions | Yes | see [Known Issues](#known-issues) |
+| Pretty Printer & Unicode | Yes | - |
+| Multi-threaded debugee | Yes | With `LLDB` latest trunk version, (svn265858, at the time of writting) |
+| Debugger console | Yes | See [Known Issues](#known-issues) |
+| Remote debugging | Yes | Only tested on localhost, see [Known Issues](#known-issues) |
+| Disassembly/Register view | No | Missing necessary command in `lldb-mi`: [Bug 28718][], [Bug 28859][] |
+| Memory view | No | - |
+| Watch points | No | - |
+| Attach to process | No | Due to [Bug 28858][] |
+| Examine core file | No | Implemented, not accessible from UI, not tested yet |
+| Drkonqi support | No | Implemented, not tested yet|
+
+### Known Issues
+- Debugger console
+    + Debugger CLI stdout isn't shown, due to [Bug 28026][]
+- Remote debugging
+    + When using `lldb-server gdbserver` as remote server, server exits once debug session ended.
+    + When using `gdbserver` as remote server
+        - Remote work path can't contain space
+        - Can't actually start inferior
+- Variables view
+    + <del>Variables and expression won't get updated when their values change, possibly due to `lldb-mi` doesn't report them in the `changelist` result.</del>
+    + Variables may not be updated when jumping between frames and threads, due to [Bug 28621][]
+- Breakpoints
+    + Pending breakpoints doesn't work ([Bug 28702][], [Bug 28703][]), as well as anything relies on it, i.e. ~break on start~ (break on start is fixed to work even without pending breakpoint support) .
+        - Can still manually set pending breakpoints
+    + Breakpoint hit count is not updated timely ([Bug 28860][])
+    + No watchpoint support
+        - Can still manually add watch point
+- Changing working directory has no effect ([Bug 30265][])
+
+### Upstream Bugs
+Actually most non-working issues are due to some kind of upstream bugs in `lldb-mi`. There's a `debugers/lldb/TODO.txt` in the repo which contains more detailed description of current limitations and link to related LLDB bug reports. But here's a quick list of opening bugs.
+
+Some of these bugs already have patch available, so be sure to check out their bugzilla page.
+
+- [Bug 25000][] - lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")
+- <del>[Bug 28026][] - LLDB-MI doesn't properly output CLI command response using console-stream-output stream</del>
+- [Bug 28621][] - lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event
+- [Bug 28698][] - [lldb-mi] -break-insert with -f (pending flag) requires additional parameter
+- [Bug 28702][] - LLDB-MI: pending break point set with command break-insert -f doesn't get resolved
+- [Bug 28703][] - LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)
+- <del>[Bug 28718][] - LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show</del>
+- [Bug 28857][] - LLDB-MI: break-enable doesn't enable specified breakpoints
+- [Bug 28858][] - LLDB-MI: no notification about process stopped if attaching to a process
+- [Bug 28859][] - LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter
+- [Bug 28860][] - LLDB-MI: no breakpoint-modified notification when a breakpoint is hit
+- <del>[Bug 30265][] -  LLDB-MI: environment-cd doesn't change working directory for inferior</del>
+
+[Bug 25000]: https://llvm.org/bugs/show_bug.cgi?id=25000 'lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")'
+[Bug 28026]: https://llvm.org/bugs/show_bug.cgi?id=28026 "LLDB-MI doesn't properly output CLI command response using console-stream-output stream"
+[Bug 28621]: https://llvm.org/bugs/show_bug.cgi?id=28621 "lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event"
+[Bug 28698]: https://llvm.org/bugs/show_bug.cgi?id=28698 "[lldb-mi] -break-insert with -f (pending flag) requires additional parameter"
+[Bug 28702]: https://llvm.org/bugs/show_bug.cgi?id=28702 "LLDB-MI: pending break point set with command break-insert -f doesn't get resolved"
+[Bug 28703]: https://llvm.org/bugs/show_bug.cgi?id=28703 "LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)"
+[Bug 28718]: https://llvm.org/bugs/show_bug.cgi?id=28718 "LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show"
+[Bug 28857]: https://llvm.org/bugs/show_bug.cgi?id=28857 "LLDB-MI: break-enable doesn't enable specified breakpoints"
+[Bug 28858]: https://llvm.org/bugs/show_bug.cgi?id=28858 "LLDB-MI: no notification about process stopped if attaching to a process"
+[Bug 28859]: https://llvm.org/bugs/show_bug.cgi?id=28859 (LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter)
+[Bug 28860]: https://llvm.org/bugs/show_bug.cgi?id=28860 "LLDB-MI: no breakpoint-modified notification when a breakpoint is hit"
+[Bug 30265]: https://llvm.org/bugs/show_bug.cgi?id=30265 "LLDB-MI: environment-cd doesn't change working directory for inferior"
+]]></content>
+      <tags>
+        <tag>c++</tag>
+        <tag>KDE</tag>
+        <tag>KDevelop</tag>
+        <tag>OpenSource</tag>
+        <tag>GSoC2016</tag>
+        <tag>LLDB</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>GSoC 2016: LLDB Support for KDevelop - Final Report</title>
     <url>/blog/2016/08/20/gsoc-kdevelop-lldb-final-report/</url>
     <content><![CDATA[
@@ -1238,131 +1363,6 @@ Other than finishing up missing functionalities in the LLDB plugin, the TODO lis
 - Global debug config for attach to process and examine core file
 
 For a comprehensive technical TODO list, please refer to `plugins/lldb/TODO.txt` in the [repository](https://invent.kde.org/kdevelop/kdevelop/-/blob/master/plugins/lldb/TODO.txt)
-]]></content>
-      <tags>
-        <tag>c++</tag>
-        <tag>KDE</tag>
-        <tag>KDevelop</tag>
-        <tag>OpenSource</tag>
-        <tag>GSoC2016</tag>
-        <tag>LLDB</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>GSoC 2016: Current Status of LLDB Plugin for KDevelop</title>
-    <url>/blog/2016/08/03/gsoc-kdevelop-lldb-status/</url>
-    <content><![CDATA[
-{% note info %}
-2017.1.6:
-Some of the bugs are fixed, see [here](https://reviews.llvm.org/D24711)
-{% endnote %}
-
-{% note info %}
-2016.9.2: Update known issues and upstream bugs
-{% endnote %}
-
-{% note info %}
-2016.8.22: Update known issues
-{% endnote %}
-
-{% note info %}
-2016.8.14: Update feature matrix and known issues
-{% endnote %}
-
-After several months' working, LLDB plugin is now usable for basic debugging use cases. There are less than two weeks left, and it's time to do a overall status update for the LLDB plugin.
-
-### Config Page
-
-Using LLDB as the debugger backend is as easy as using the good old GDB debugger. Simply selecting `LLDB` in the combox at the top-right corner when editing the debug launch configuration should get things work in most normal cases.
-
-![LLDB Config Page](/assets/img/gsoc-kdevelop-lldb-status-lldbconfigpage.png "LLDB Config Page")
-
-Additionally, you can set `Debugger Executable` pointing to a specific version of `LLDB`. Note that this path should point to the `lldb-mi` executable, which is usually in the same folder as the normal `lldb` executable. Should you need any special configuration, `Arguments` and `Environment` let you fine tune the running environmnet of `LLDB`.
-
-For common options, `Config script` lets you execute almost any command right after the debugger starts up. `Break on start` and `Start debugger with` (the same as `GDB`) options also come in handy.
-
-The remote debugging part has been reworked and is largely simplified compared to the `GDB` one. You only need to start the remote debugging server (`lldb-server gdbserver`) and set hostname and port in the config page along with a writable folder on the remote machine. KDevelop will take care of uploading and starting your program.
-
-### Debugging
-
-After started the debug session, you will be taken to the familiar KDevelop debug mode, with similar tool views available, backed by `LLDB`.
-
-Variables and Framestack tool views should work as expected. In case you need to execute some complex command directly in `LLDB`, there's the reworked Debugger Console.
-
-![Debug Session using LLDB](/assets/img/gsoc-kdevelop-lldb-status-debugging.png "Debug Session using LLDB")
-
-!!! info "Tips"
-    There's a "repeat" mode in the Debugger Console. If you check the small button left to the command edit, you can press enter directly to repeat the last command.
-
-## Feature Implementation Status
-
-| Feature | Working | Note |
-|:-------:|:------:|:----:|
-| Execution control | Yes | - |
-| Break points | Partial | With caveats, see [Known Issues](#known-issues) |
-| Frame stack list | Yes | - |
-| Symbol info when hover | Yes | - |
-| Variables & Expressions | Yes | see [Known Issues](#known-issues) |
-| Pretty Printer & Unicode | Yes | - |
-| Multi-threaded debugee | Yes | With `LLDB` latest trunk version, (svn265858, at the time of writting) |
-| Debugger console | Yes | See [Known Issues](#known-issues) |
-| Remote debugging | Yes | Only tested on localhost, see [Known Issues](#known-issues) |
-| Disassembly/Register view | No | Missing necessary command in `lldb-mi`: [Bug 28718][], [Bug 28859][] |
-| Memory view | No | - |
-| Watch points | No | - |
-| Attach to process | No | Due to [Bug 28858][] |
-| Examine core file | No | Implemented, not accessible from UI, not tested yet |
-| Drkonqi support | No | Implemented, not tested yet|
-
-### Known Issues
-- Debugger console
-    + Debugger CLI stdout isn't shown, due to [Bug 28026][]
-- Remote debugging
-    + When using `lldb-server gdbserver` as remote server, server exits once debug session ended.
-    + When using `gdbserver` as remote server
-        - Remote work path can't contain space
-        - Can't actually start inferior
-- Variables view
-    + <del>Variables and expression won't get updated when their values change, possibly due to `lldb-mi` doesn't report them in the `changelist` result.</del>
-    + Variables may not be updated when jumping between frames and threads, due to [Bug 28621][]
-- Breakpoints
-    + Pending breakpoints doesn't work ([Bug 28702][], [Bug 28703][]), as well as anything relies on it, i.e. ~break on start~ (break on start is fixed to work even without pending breakpoint support) .
-        - Can still manually set pending breakpoints
-    + Breakpoint hit count is not updated timely ([Bug 28860][])
-    + No watchpoint support
-        - Can still manually add watch point
-- Changing working directory has no effect ([Bug 30265][])
-
-### Upstream Bugs
-Actually most non-working issues are due to some kind of upstream bugs in `lldb-mi`. There's a `debugers/lldb/TODO.txt` in the repo which contains more detailed description of current limitations and link to related LLDB bug reports. But here's a quick list of opening bugs.
-
-Some of these bugs already have patch available, so be sure to check out their bugzilla page.
-
-- [Bug 25000][] - lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")
-- <del>[Bug 28026][] - LLDB-MI doesn't properly output CLI command response using console-stream-output stream</del>
-- [Bug 28621][] - lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event
-- [Bug 28698][] - [lldb-mi] -break-insert with -f (pending flag) requires additional parameter
-- [Bug 28702][] - LLDB-MI: pending break point set with command break-insert -f doesn't get resolved
-- [Bug 28703][] - LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)
-- <del>[Bug 28718][] - LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show</del>
-- [Bug 28857][] - LLDB-MI: break-enable doesn't enable specified breakpoints
-- [Bug 28858][] - LLDB-MI: no notification about process stopped if attaching to a process
-- [Bug 28859][] - LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter
-- [Bug 28860][] - LLDB-MI: no breakpoint-modified notification when a breakpoint is hit
-- <del>[Bug 30265][] -  LLDB-MI: environment-cd doesn't change working directory for inferior</del>
-
-[Bug 25000]: https://llvm.org/bugs/show_bug.cgi?id=25000 'lldb-mi does not receive broadcasted notification from Core/Process about process stopped if StopAtEntry was requested ("process launch -s" OR "-exec-run --start")'
-[Bug 28026]: https://llvm.org/bugs/show_bug.cgi?id=28026 "LLDB-MI doesn't properly output CLI command response using console-stream-output stream"
-[Bug 28621]: https://llvm.org/bugs/show_bug.cgi?id=28621 "lldb-mi can't get variables of a frame (-stack-list-* MI-commands) if the thread didn't cause the stop event"
-[Bug 28698]: https://llvm.org/bugs/show_bug.cgi?id=28698 "[lldb-mi] -break-insert with -f (pending flag) requires additional parameter"
-[Bug 28702]: https://llvm.org/bugs/show_bug.cgi?id=28702 "LLDB-MI: pending break point set with command break-insert -f doesn't get resolved"
-[Bug 28703]: https://llvm.org/bugs/show_bug.cgi?id=28703 "LLDB-MI: break-insert command flag -d (disabled) has no effect when combined with -f (pending)"
-[Bug 28718]: https://llvm.org/bugs/show_bug.cgi?id=28718 "LLDB-MI: disassembly-flavor not supported by gdb-set and gdb-show"
-[Bug 28857]: https://llvm.org/bugs/show_bug.cgi?id=28857 "LLDB-MI: break-enable doesn't enable specified breakpoints"
-[Bug 28858]: https://llvm.org/bugs/show_bug.cgi?id=28858 "LLDB-MI: no notification about process stopped if attaching to a process"
-[Bug 28859]: https://llvm.org/bugs/show_bug.cgi?id=28859 (LLDB-MI: data-disassemble command doesn't accept "$pc" as start and end address parameter)
-[Bug 28860]: https://llvm.org/bugs/show_bug.cgi?id=28860 "LLDB-MI: no breakpoint-modified notification when a breakpoint is hit"
-[Bug 30265]: https://llvm.org/bugs/show_bug.cgi?id=30265 "LLDB-MI: environment-cd doesn't change working directory for inferior"
 ]]></content>
       <tags>
         <tag>c++</tag>
@@ -1507,46 +1507,6 @@ Besides that, I have a strong background on all basic software related fields, s
         <tag>OpenSource</tag>
         <tag>GSoC2016</tag>
         <tag>LLDB</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>GSoC 2016: Mid-term Evaluation</title>
-    <url>/blog/2016/06/29/gsoc-midterm-evaluation/</url>
-    <content><![CDATA[
-Time ticks away really fast if you keep yourself busy. I always thought there
-are planty of time for GSoC, but now half of it has already passed. With my university research, I'm actually more occupied and productive than I was in the last semester :P
-
-## Code, and more code
-
-Lots of code, that's what GSoC means, at least in my opinion. That's exactly something I love. From time to time, I just feel like writing some code, for a somewhat big project, for something useful.
-
-So that I can dig into the large code base, figuring out the relationships among classes, and then learn about the differences between the current design and the one I would architect, were I making the decision. This is definitely something I'm eager to experience.
-
-In addition, the version history itself would tell good stories. Tracking down one particular file and seeing it evolves over the years, you'll be surprised to find out that the code isn't static anymore and there're others' efforts behind the scene continuously improving it, especially when reading through commit logs.
-
-That's the amazing feeling GSoC gives me, plus the additional benefit to contribute to the open source community.
-
-## Community, and more communication
-
-While I did submit a few patches to open source projects previously, I never deeply involved in any related communities, just floated around and feeling afraid of talking to others. With GSoC, one is forced to interact with the community and get more involved. The best part of this is that I don't fear talking to the public anymore, and only then did I meet many nice people.
-
-My mentor Aleix has been so patient and kindly reviewed my sometimes large RR. When my commit broke the master branch, René and Kevin helped me debug and fix the issue. Big thanks to all of you!
-
-Only when you are actually participate in the workflow, could you begin to know how it's different from what you have learnt from textbook. The way working with the community is really a valuable experience for my study and work.
-
-The most challenging part of communicating with others is that, as a non-native English speaker, it takes time to be familiar with and accustomed to various conventions used in communication, like mailing list, IRC and review boards. And I have to double check every time to make sure I'm using appropriate words and being polite. However, this is also a great practice for me to learn English. After all, you can only learn a language by using it.
-
-## Test, with more coverage
-Enough words about non technical things. I really had a hard time coming up this many words. Let's talk about something _technical_.
-
-Unit testing, this is what I'm doing for a week or so. The basic infrastructure for lldb plugin was finished a few weeks ago, and I'm in a stage fixing various failing parts due to lldb-mi not conforming to the specification. There are some commands not implemented, and some others incorrectly implemented. I have to find ways to workaround these before it's in a good shape to have a UI, not too far away though.
-
-There are about two months left as the second-half of summer. And it's good to know I'm not running late too much behind my initial schedule XD. Will keep working anyway. Let's enjoy the summer and coding!
-]]></content>
-      <tags>
-        <tag>KDE</tag>
-        <tag>OpenSource</tag>
-        <tag>GSoC2016</tag>
       </tags>
   </entry>
   <entry>
@@ -1750,139 +1710,6 @@ BTW，做惯了USACO，发现对这种复杂的IO真心不习惯了= =，WA了�
       </tags>
   </entry>
   <entry>
-    <title>i18n和l10n的意思</title>
-    <url>/blog/2013/02/05/meaning-of-i18n-l10n/</url>
-    <content><![CDATA[* 经常在网上看到i18n和l10n的说法，于是很好奇它们的意思
-    - i18n是internationalization (国际化)的缩写,首位的i和末尾的n之间有18个字母,所以简写为i18n
-    - 同理l10n是localization (区域化)的缩写
-]]></content>
-      <tags>
-        <tag>i18n</tag>
-        <tag>l10n</tag>
-        <tag>豆知识</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>POJ 2528 Mayor&#39;s posters</title>
-    <url>/blog/2013/02/16/poj-2528/</url>
-    <content><![CDATA[
-这一题多数用的是线段树+离散化，但是今天正好看到矩阵切割，所以就用矩阵切割试了一下。
-
-参考了 `http://www.2cto.com/kf/201209/156711.html` 的代码，进行了一些修改，个人感觉更简洁且比较容易理解。
-
-```cpp
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-#include<vector>
-#include<cmath>
-using namespace std;
-const int M = 100000;
-const int N = 10000;
-
-struct line
-{
-    int l, r;
-    int color;
-    line(int ll = 0, int rr = 0, int c = 0) : l(ll), r(rr), color(c) {}
-}post[M], cur;
-int tot;
-
-bool used[N];
-
-inline bool cross(const line& l1, const line& l2)
-{
-    return !(
-             (l1.l > l2.r)
-             || (l1.r < l2.l));
-}
-
-inline void add(const line& t)
-{
-    post[tot++] = t;
-}
-
-void cut(const line& t)
-{
-    if(t.l < cur.l)
-    {
-        add(line(t.l, cur.l-1, t.color));
-    }
-    if(t.r > cur.r)
-    {
-        add(line(cur.r+1, t.r, t.color));
-    }
-}
-
-
-int main(int argc, char *argv[])
-{
-#ifdef ACM_LOCAL // Local
-    freopen("in", "r", stdin);
-#else
-    #ifndef  ONLINE_JUDGE // not HDOJ / POJ
-    freopen("humble.in", "r", stdin);
-    freopen("humble.out", "w", stdout);
-    #endif
-#endif
-
-    int ncase;
-    scanf("%d", &ncase);
-    while(ncase--)
-    {
-        tot = 0;
-        int color = 0;
-        int n;
-
-        scanf("%d", &n);
-        while(n--)
-        {
-            scanf("%d %d", &cur.l, &cur.r);
-            cur.color = color++;
-
-            // 倒序，否则在cut操作中增加的线段也会再被检查一遍
-            for(int i = tot-1; i>= 0; i--)
-            {
-                if(cross(post[i], cur))
-                {
-                    cut(post[i]);
-                    post[i] = post[--tot];
-                }
-            }
-            add(cur);
-        }
-
-        memset(used, false, sizeof(used));
-        int cnt = 0;
-        for(int i = 0; i!= tot; i++)
-        {
-            if(!used[post[i].color])
-            {
-                used[post[i].color] = true;
-                cnt++;
-            }
-        }
-
-        printf("%d\n", cnt);
-    }
-
-    return 0;
-}
-```
-
-BTW，按说注释中提到的那个循环改成顺序的应该也可以的，只是会慢一些，但实际提交了却是RE。目前还不清楚原因。]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>POJ</tag>
-        <tag>Rect-Cutting</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>NJUPT 1362 汽车加油行驶问题</title>
     <url>/blog/2013/12/23/njupt-1362/</url>
     <content><![CDATA[
@@ -2068,6 +1895,126 @@ int main()
       </tags>
   </entry>
   <entry>
+    <title>POJ 2528 Mayor&#39;s posters</title>
+    <url>/blog/2013/02/16/poj-2528/</url>
+    <content><![CDATA[
+这一题多数用的是线段树+离散化，但是今天正好看到矩阵切割，所以就用矩阵切割试了一下。
+
+参考了 `http://www.2cto.com/kf/201209/156711.html` 的代码，进行了一些修改，个人感觉更简洁且比较容易理解。
+
+```cpp
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+#include<vector>
+#include<cmath>
+using namespace std;
+const int M = 100000;
+const int N = 10000;
+
+struct line
+{
+    int l, r;
+    int color;
+    line(int ll = 0, int rr = 0, int c = 0) : l(ll), r(rr), color(c) {}
+}post[M], cur;
+int tot;
+
+bool used[N];
+
+inline bool cross(const line& l1, const line& l2)
+{
+    return !(
+             (l1.l > l2.r)
+             || (l1.r < l2.l));
+}
+
+inline void add(const line& t)
+{
+    post[tot++] = t;
+}
+
+void cut(const line& t)
+{
+    if(t.l < cur.l)
+    {
+        add(line(t.l, cur.l-1, t.color));
+    }
+    if(t.r > cur.r)
+    {
+        add(line(cur.r+1, t.r, t.color));
+    }
+}
+
+
+int main(int argc, char *argv[])
+{
+#ifdef ACM_LOCAL // Local
+    freopen("in", "r", stdin);
+#else
+    #ifndef  ONLINE_JUDGE // not HDOJ / POJ
+    freopen("humble.in", "r", stdin);
+    freopen("humble.out", "w", stdout);
+    #endif
+#endif
+
+    int ncase;
+    scanf("%d", &ncase);
+    while(ncase--)
+    {
+        tot = 0;
+        int color = 0;
+        int n;
+
+        scanf("%d", &n);
+        while(n--)
+        {
+            scanf("%d %d", &cur.l, &cur.r);
+            cur.color = color++;
+
+            // 倒序，否则在cut操作中增加的线段也会再被检查一遍
+            for(int i = tot-1; i>= 0; i--)
+            {
+                if(cross(post[i], cur))
+                {
+                    cut(post[i]);
+                    post[i] = post[--tot];
+                }
+            }
+            add(cur);
+        }
+
+        memset(used, false, sizeof(used));
+        int cnt = 0;
+        for(int i = 0; i!= tot; i++)
+        {
+            if(!used[post[i].color])
+            {
+                used[post[i].color] = true;
+                cnt++;
+            }
+        }
+
+        printf("%d\n", cnt);
+    }
+
+    return 0;
+}
+```
+
+BTW，按说注释中提到的那个循环改成顺序的应该也可以的，只是会慢一些，但实际提交了却是RE。目前还不清楚原因。]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>POJ</tag>
+        <tag>Rect-Cutting</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>USACO 2.3.1 Longest Prefix</title>
     <url>/blog/2013/02/05/usaco-2-3-1/</url>
     <content><![CDATA[题目意思就是给定1～200个短的Primitive (长度1～10)，以及一个长字符串 (长度200,000以内)，需要找出由这些Primitive任意重复连接形成的后者的最长前缀。
@@ -2218,6 +2165,19 @@ BTW，这是我第一次写Trie，感觉还挺顺手的。
       </tags>
   </entry>
   <entry>
+    <title>i18n和l10n的意思</title>
+    <url>/blog/2013/02/05/meaning-of-i18n-l10n/</url>
+    <content><![CDATA[* 经常在网上看到i18n和l10n的说法，于是很好奇它们的意思
+    - i18n是internationalization (国际化)的缩写,首位的i和末尾的n之间有18个字母,所以简写为i18n
+    - 同理l10n是localization (区域化)的缩写
+]]></content>
+      <tags>
+        <tag>i18n</tag>
+        <tag>l10n</tag>
+        <tag>豆知识</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>USACO 2.3.5 Controlling Companies</title>
     <url>/blog/2013/02/05/usaco-2-3-5/</url>
     <content><![CDATA[恩，暴力解决。
@@ -2316,6 +2276,46 @@ BTW，发现现在碰到暴力的题都有点儿不敢做了。。= =
       <tags>
         <tag>ACM</tag>
         <tag>USACO</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>GSoC 2016: Mid-term Evaluation</title>
+    <url>/blog/2016/06/29/gsoc-midterm-evaluation/</url>
+    <content><![CDATA[
+Time ticks away really fast if you keep yourself busy. I always thought there
+are planty of time for GSoC, but now half of it has already passed. With my university research, I'm actually more occupied and productive than I was in the last semester :P
+
+## Code, and more code
+
+Lots of code, that's what GSoC means, at least in my opinion. That's exactly something I love. From time to time, I just feel like writing some code, for a somewhat big project, for something useful.
+
+So that I can dig into the large code base, figuring out the relationships among classes, and then learn about the differences between the current design and the one I would architect, were I making the decision. This is definitely something I'm eager to experience.
+
+In addition, the version history itself would tell good stories. Tracking down one particular file and seeing it evolves over the years, you'll be surprised to find out that the code isn't static anymore and there're others' efforts behind the scene continuously improving it, especially when reading through commit logs.
+
+That's the amazing feeling GSoC gives me, plus the additional benefit to contribute to the open source community.
+
+## Community, and more communication
+
+While I did submit a few patches to open source projects previously, I never deeply involved in any related communities, just floated around and feeling afraid of talking to others. With GSoC, one is forced to interact with the community and get more involved. The best part of this is that I don't fear talking to the public anymore, and only then did I meet many nice people.
+
+My mentor Aleix has been so patient and kindly reviewed my sometimes large RR. When my commit broke the master branch, René and Kevin helped me debug and fix the issue. Big thanks to all of you!
+
+Only when you are actually participate in the workflow, could you begin to know how it's different from what you have learnt from textbook. The way working with the community is really a valuable experience for my study and work.
+
+The most challenging part of communicating with others is that, as a non-native English speaker, it takes time to be familiar with and accustomed to various conventions used in communication, like mailing list, IRC and review boards. And I have to double check every time to make sure I'm using appropriate words and being polite. However, this is also a great practice for me to learn English. After all, you can only learn a language by using it.
+
+## Test, with more coverage
+Enough words about non technical things. I really had a hard time coming up this many words. Let's talk about something _technical_.
+
+Unit testing, this is what I'm doing for a week or so. The basic infrastructure for lldb plugin was finished a few weeks ago, and I'm in a stage fixing various failing parts due to lldb-mi not conforming to the specification. There are some commands not implemented, and some others incorrectly implemented. I have to find ways to workaround these before it's in a good shape to have a UI, not too far away though.
+
+There are about two months left as the second-half of summer. And it's good to know I'm not running late too much behind my initial schedule XD. Will keep working anyway. Let's enjoy the summer and coding!
+]]></content>
+      <tags>
+        <tag>KDE</tag>
+        <tag>OpenSource</tag>
+        <tag>GSoC2016</tag>
       </tags>
   </entry>
   <entry>
@@ -2478,6 +2478,363 @@ BTW，纯模拟真心考验细心程度= =。。。。
       <tags>
         <tag>ACM</tag>
         <tag>USACO</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>USACO 2.4.3 Cow Tours</title>
+    <url>/blog/2013/02/15/usaco-2-4-3/</url>
+    <content><![CDATA[
+floyd + dfs染色。
+
+重点是添加新的边之后的field的直径等于
+
+1.原来两个field的直径
+2.新的边长加从它的两个端点可以延伸的最大长度
+
+这其中的最大值。
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: cowtour
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+#include<vector>
+#include<cmath>
+using namespace std;
+const int N = 150;
+const double DINF = 1e30;
+
+struct Point
+{
+    int x, y;
+} pes[N];
+
+int adj[N][N];
+int color[N];
+
+double dis[N][N];
+double maxDis[N];
+double dia[N];
+int n;
+
+void floodfill(int cur, int tag)
+{
+    color[cur] = tag;
+    for(int i = 0; i!= n; i++)
+    {
+        if(adj[cur][i] && color[i] == -1)
+        {
+            floodfill(i, tag);
+        }
+    }
+}
+
+int find_component()
+{
+    int cnt = 0;
+    for(int i = 0; i < n; i++)
+        if(color[i] == -1)
+            floodfill(i, cnt++);
+    return cnt;
+}
+
+double dist(int a, int b)
+{
+    if(!adj[a][b])
+        return DINF;
+
+    return sqrt((pes[a].x - pes[b].x) * (pes[a].x - pes[b].x)
+                + (pes[a].y - pes[b].y) * (pes[a].y - pes[b].y));
+}
+
+void floyd()
+{
+    for(int i = 0; i!= n; i++)
+        for(int j = 0; j!= n; j++)
+            dis[i][j] = dist(i, j);
+
+    for(int k = 0; k!= n; k++)
+        for(int i = 0; i!= n; i++)
+            for(int j = 0; j!= n; j++)
+                dis[i][j] = min(dis[i][j], dis[i][k] + dis[k][j]);
+}
+
+int main(int argc, char *argv[])
+{
+#ifdef ACM
+    freopen("in", "r", stdin);
+#else
+    freopen("cowtour.in", "r", stdin);
+    freopen("cowtour.out", "w", stdout);
+#endif // ACM
+
+    scanf("%d\n", &n);
+    for(int i = 0; i!= n; i++)
+    {
+        scanf("%d %d\n", &pes[i].x, &pes[i].y);
+    }
+    for(int i = 0; i!= n; i++)
+    {
+        char line[N + 1];
+        gets(line);
+        for(int j = 0; j!= n; j++)
+        {
+            adj[i][j] = (line[j] == '0'? 0 : 1);
+
+            dis[i][j] = dist(i, j);
+
+        }
+    }
+
+    memset(color, -1, sizeof(color));
+    int ncom = find_component();
+    floyd();
+
+    for(int i = 0; i!= ncom; i++)
+        dia[i] = 0;
+
+    for(int i = 0; i!= n; i++)
+    {
+        maxDis[i] = 0;
+        for(int j = 0; j!= n; j++)
+        {
+            if(i!= j && color[i] == color[j])
+            {
+                maxDis[i] = max(maxDis[i], dis[i][j]);
+            }
+        }
+
+        dia[color[i]] = max(dia[color[i]], maxDis[i]);
+    }
+
+    double diameter = DINF;
+    for(int i = 0; i!= n; i++)
+        for(int j = 0; j!= n; j++)
+    {
+        if(color[i] == color[j])
+            continue;
+
+        double d1 = 0;
+        double d2 = 0;
+        for(int k = 0; k!= n; k++)
+        {
+            if(i != k && color[i] == color[k])
+                d1 = max(d1, dis[i][k]);
+
+            if(j != k && color[j] == color[k])
+                d2 = max(d2, dis[j][k]);
+        }
+
+        double dist = sqrt( (pes[i].x - pes[j].x) * (pes[i].x - pes[j].x)
+                           + (pes[i].y - pes[j].y) * (pes[i].y - pes[j].y) );
+
+        diameter = min(diameter,
+                       max(dist + d1 + d2,
+                           max(dia[color[i]], dia[color[j]])));
+    }
+
+    printf("%.6lf\n", diameter);
+
+    return 0;
+}
+```
+
+BTW，对复杂代码的掌控能力还是不够。。虽然这道题有了完整思路，但是写不出完整的代码，最后还是参考了题解才写完...]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+        <tag>DFS</tag>
+        <tag>Floyd</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>USACO 2.4.4 Bessie Come Home</title>
+    <url>/blog/2013/02/15/usaco-2-4-4/</url>
+    <content><![CDATA[
+带权边的Dijkstra
+
+```cpp
+/*
+ID: xjtuacm1
+PROG: comehome
+LANG: C++
+*/
+#include<iostream>
+#include<stack>
+#include<cstring>
+#include<cstdio>
+#include<queue>
+#include<algorithm>
+#include<set>
+#include<map>
+using namespace std;
+const int INF = 0x3f3f3f3f;
+const int M = 10000;
+const int N = 52;
+
+// Graph structure
+int n;
+int to[M], nxt[M], head[N];
+int w[M];
+bool vis[N];
+int e;
+int dist[N]; // Distance array
+struct cmp
+{
+    bool operator() (int a, int b)
+    {
+        return dist[a] > dist[b];
+    }
+};
+
+void init()
+{
+    memset(vis, false, sizeof(vis));
+    memset(head, -1, sizeof(head));
+    e = 0;
+}
+void addEdge(int u, int v, int c)
+{
+    to[e] = v;
+    nxt[e] = head[u];
+    w[e] = c;
+    head[u] = e++;
+}
+
+void addBiEdge(int u, int v, int c)
+{
+    addEdge(u, v, c);
+    addEdge(v, u, c);
+}
+
+void dijkstra(int src)
+{
+    // Reset distance array
+    memset(vis, false, sizeof(vis));
+    for(int i = 0; i!= n; i++)
+        dist[i] = INF;
+
+    priority_queue<int, vector<int>, cmp> que;
+    vis[src] = true;
+    dist[src] = 0;
+    que.push(src);
+    int pnt = src;
+    for(int i = 1; i!=n; i++)
+    {
+        for(int j = head[pnt]; j!= -1; j = nxt[j])
+        {
+            int v = to[j];
+            if(!vis[v] && dist[pnt] + w[j] < dist[v])
+            {
+                dist[v] = dist[pnt] + w[j];
+                que.push(v);
+            }
+        }
+        while(!que.empty() && vis[que.top()])
+            que.pop();
+        if(que.empty())
+            break;
+
+        pnt = que.top(); que.pop();
+        vis[pnt] = true;
+    }
+}
+
+set<char> cows;
+int r[N];
+bool indirectCmp(int a, int b)
+{
+    return dist[a] < dist[b];
+}
+
+int toIdx(char ch)
+{
+    if(ch != tolower(ch))
+        return ch - 'A';
+    else
+        return ch - 'a' + 26;
+}
+char toChar(int idx)
+{
+    if(idx < 26)
+        return idx + 'A';
+    else
+        return idx - 26 + 'a';
+}
+
+int main(int argc, char *argv[])
+{
+    freopen("comehome.in", "r", stdin);
+#ifndef USACO
+    freopen("comehome.out", "w", stdout);
+#endif // USACO
+
+    int p;
+    scanf("%d\n", &p);
+
+    n = N;
+    init();
+
+    while(p--)
+    {
+        char f, t;
+        int c;
+        scanf("%c %c %d\n", &f, &t, &c);
+        if(f == t)
+            continue;
+
+        bool flag = false;
+        for(int edge = head[toIdx(f)]; edge != -1; edge = nxt[edge])
+            if(to[edge] == (toIdx(t)))
+        {
+            w[edge] = min(w[edge], c);
+            flag = true;
+            break;
+        }
+        for(int edge = head[toIdx(t)]; edge != -1; edge = nxt[edge])
+            if(to[edge] == (toIdx(f)))
+        {
+            w[edge] = min(w[edge], c);
+            flag = true;
+            break;
+        }
+        if(flag)
+            continue;
+
+        addBiEdge(toIdx(f), toIdx(t), c);
+    }
+
+    dijkstra(toIdx('Z'));
+
+    for(int i = 0; i!= n; i++)
+        r[i] = i;
+
+    sort(r, r+n, indirectCmp);
+    for(int i = 1; i!= n; i++)
+    {
+        if(r[i] < 26)
+        {
+            printf("%c %d\n", toChar(r[i]), dist[r[i]]);
+            break;
+        }
+    }
+
+    return 0;
+}
+```]]></content>
+      <tags>
+        <tag>ACM</tag>
+        <tag>USACO</tag>
+        <tag>Dijkstra</tag>
       </tags>
   </entry>
   <entry>
@@ -2686,203 +3043,15 @@ int main(int argc, char *argv[])
       </tags>
   </entry>
   <entry>
-    <title>USACO 2.4.4 Bessie Come Home</title>
-    <url>/blog/2013/02/15/usaco-2-4-4/</url>
+    <title>USACO 3.1.1 Agri-Net</title>
+    <url>/blog/2013/02/15/usaco-3-1-1/</url>
     <content><![CDATA[
-带权边的Dijkstra
+标准的最小生成树，用了Kruskal算法，写了一个可以以后用的并查集类。
 
 ```cpp
 /*
 ID: xjtuacm1
-PROG: comehome
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-using namespace std;
-const int INF = 0x3f3f3f3f;
-const int M = 10000;
-const int N = 52;
-
-// Graph structure
-int n;
-int to[M], nxt[M], head[N];
-int w[M];
-bool vis[N];
-int e;
-int dist[N]; // Distance array
-struct cmp
-{
-    bool operator() (int a, int b)
-    {
-        return dist[a] > dist[b];
-    }
-};
-
-void init()
-{
-    memset(vis, false, sizeof(vis));
-    memset(head, -1, sizeof(head));
-    e = 0;
-}
-void addEdge(int u, int v, int c)
-{
-    to[e] = v;
-    nxt[e] = head[u];
-    w[e] = c;
-    head[u] = e++;
-}
-
-void addBiEdge(int u, int v, int c)
-{
-    addEdge(u, v, c);
-    addEdge(v, u, c);
-}
-
-void dijkstra(int src)
-{
-    // Reset distance array
-    memset(vis, false, sizeof(vis));
-    for(int i = 0; i!= n; i++)
-        dist[i] = INF;
-
-    priority_queue<int, vector<int>, cmp> que;
-    vis[src] = true;
-    dist[src] = 0;
-    que.push(src);
-    int pnt = src;
-    for(int i = 1; i!=n; i++)
-    {
-        for(int j = head[pnt]; j!= -1; j = nxt[j])
-        {
-            int v = to[j];
-            if(!vis[v] && dist[pnt] + w[j] < dist[v])
-            {
-                dist[v] = dist[pnt] + w[j];
-                que.push(v);
-            }
-        }
-        while(!que.empty() && vis[que.top()])
-            que.pop();
-        if(que.empty())
-            break;
-
-        pnt = que.top(); que.pop();
-        vis[pnt] = true;
-    }
-}
-
-set<char> cows;
-int r[N];
-bool indirectCmp(int a, int b)
-{
-    return dist[a] < dist[b];
-}
-
-int toIdx(char ch)
-{
-    if(ch != tolower(ch))
-        return ch - 'A';
-    else
-        return ch - 'a' + 26;
-}
-char toChar(int idx)
-{
-    if(idx < 26)
-        return idx + 'A';
-    else
-        return idx - 26 + 'a';
-}
-
-int main(int argc, char *argv[])
-{
-    freopen("comehome.in", "r", stdin);
-#ifndef USACO
-    freopen("comehome.out", "w", stdout);
-#endif // USACO
-
-    int p;
-    scanf("%d\n", &p);
-
-    n = N;
-    init();
-
-    while(p--)
-    {
-        char f, t;
-        int c;
-        scanf("%c %c %d\n", &f, &t, &c);
-        if(f == t)
-            continue;
-
-        bool flag = false;
-        for(int edge = head[toIdx(f)]; edge != -1; edge = nxt[edge])
-            if(to[edge] == (toIdx(t)))
-        {
-            w[edge] = min(w[edge], c);
-            flag = true;
-            break;
-        }
-        for(int edge = head[toIdx(t)]; edge != -1; edge = nxt[edge])
-            if(to[edge] == (toIdx(f)))
-        {
-            w[edge] = min(w[edge], c);
-            flag = true;
-            break;
-        }
-        if(flag)
-            continue;
-
-        addBiEdge(toIdx(f), toIdx(t), c);
-    }
-
-    dijkstra(toIdx('Z'));
-
-    for(int i = 0; i!= n; i++)
-        r[i] = i;
-
-    sort(r, r+n, indirectCmp);
-    for(int i = 1; i!= n; i++)
-    {
-        if(r[i] < 26)
-        {
-            printf("%c %d\n", toChar(r[i]), dist[r[i]]);
-            break;
-        }
-    }
-
-    return 0;
-}
-```]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>USACO</tag>
-        <tag>Dijkstra</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 2.4.3 Cow Tours</title>
-    <url>/blog/2013/02/15/usaco-2-4-3/</url>
-    <content><![CDATA[
-floyd + dfs染色。
-
-重点是添加新的边之后的field的直径等于
-
-1.原来两个field的直径
-2.新的边长加从它的两个端点可以延伸的最大长度
-
-这其中的最大值。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: cowtour
+PROG: agrinet
 LANG: C++
 */
 #include<iostream>
@@ -2896,62 +3065,102 @@ LANG: C++
 #include<vector>
 #include<cmath>
 using namespace std;
-const int N = 150;
-const double DINF = 1e30;
+const int MAXDIS = 100000 + 10;
+const int N = 100;
+const int M = N * (N - 1) / 2;
 
-struct Point
+int n, m;
+int e;
+int u[M], v[M], w[M];
+
+int wr[M];
+
+void initGraph()
 {
-    int x, y;
-} pes[N];
+    e = 0;
+}
 
-int adj[N][N];
-int color[N];
-
-double dis[N][N];
-double maxDis[N];
-double dia[N];
-int n;
-
-void floodfill(int cur, int tag)
+void addEdge(int x, int y, int cost)
 {
-    color[cur] = tag;
-    for(int i = 0; i!= n; i++)
+    u[e] = x;
+    v[e] = y;
+    w[e++] = cost;
+}
+
+class UnionFind
+{
+    int n;
+    int fa[N];
+    int r[N];
+
+public:
+    UnionFind(int nn)
+        : n(nn)
     {
-        if(adj[cur][i] && color[i] == -1)
+        init();
+    }
+
+    void init()
+    {
+        memset(r, 0, sizeof(r));
+        for(int i = 0; i!= n; i++)
+            fa[i] = i;
+    }
+
+    int Find(int x)
+    {
+        if(x != fa[x])
         {
-            floodfill(i, tag);
+            fa[x] = Find(fa[x]);
+        }
+        return fa[x];
+    }
+
+    void Union(int x, int y)
+    {
+        Link(Find(x), Find(y));
+    }
+private:
+    void Link(int x, int y)
+    {
+        if(r[x] > r[y])
+        {
+            fa[y] = x;
+        }
+        else
+        {
+            fa[x] = y;
+            if(r[x] == r[y])
+                r[y]++;
         }
     }
+};
+
+bool cmp(int a, int b)
+{
+    return w[a] < w[b];
 }
 
-int find_component()
+int kruskal()
 {
-    int cnt = 0;
-    for(int i = 0; i < n; i++)
-        if(color[i] == -1)
-            floodfill(i, cnt++);
-    return cnt;
-}
+    UnionFind uf(n);
+    for(int i = 0; i!= m; i++)
+        wr[i] = i;
+    int ret = 0;
 
-double dist(int a, int b)
-{
-    if(!adj[a][b])
-        return DINF;
+    sort(wr, wr+m, cmp);
 
-    return sqrt((pes[a].x - pes[b].x) * (pes[a].x - pes[b].x)
-                + (pes[a].y - pes[b].y) * (pes[a].y - pes[b].y));
-}
+    for(int i = 0; i!= m; i++)
+    {
+        int ed = wr[i];
+        if(uf.Find(u[ed]) != uf.Find(v[ed]))
+        {
+            ret += w[ed];
+            uf.Union(u[ed], v[ed]);
+        }
+    }
 
-void floyd()
-{
-    for(int i = 0; i!= n; i++)
-        for(int j = 0; j!= n; j++)
-            dis[i][j] = dist(i, j);
-
-    for(int k = 0; k!= n; k++)
-        for(int i = 0; i!= n; i++)
-            for(int j = 0; j!= n; j++)
-                dis[i][j] = min(dis[i][j], dis[i][k] + dis[k][j]);
+    return ret;
 }
 
 int main(int argc, char *argv[])
@@ -2959,87 +3168,32 @@ int main(int argc, char *argv[])
 #ifdef ACM
     freopen("in", "r", stdin);
 #else
-    freopen("cowtour.in", "r", stdin);
-    freopen("cowtour.out", "w", stdout);
+    freopen("agrinet.in", "r", stdin);
+    freopen("agrinet.out", "w", stdout);
 #endif // ACM
 
-    scanf("%d\n", &n);
-    for(int i = 0; i!= n; i++)
-    {
-        scanf("%d %d\n", &pes[i].x, &pes[i].y);
-    }
-    for(int i = 0; i!= n; i++)
-    {
-        char line[N + 1];
-        gets(line);
-        for(int j = 0; j!= n; j++)
-        {
-            adj[i][j] = (line[j] == '0'? 0 : 1);
-
-            dis[i][j] = dist(i, j);
-
-        }
-    }
-
-    memset(color, -1, sizeof(color));
-    int ncom = find_component();
-    floyd();
-
-    for(int i = 0; i!= ncom; i++)
-        dia[i] = 0;
-
-    for(int i = 0; i!= n; i++)
-    {
-        maxDis[i] = 0;
-        for(int j = 0; j!= n; j++)
-        {
-            if(i!= j && color[i] == color[j])
-            {
-                maxDis[i] = max(maxDis[i], dis[i][j]);
-            }
-        }
-
-        dia[color[i]] = max(dia[color[i]], maxDis[i]);
-    }
-
-    double diameter = DINF;
+    scanf("%d", &n);
+    m = n * (n - 1) / 2;
     for(int i = 0; i!= n; i++)
         for(int j = 0; j!= n; j++)
-    {
-        if(color[i] == color[j])
-            continue;
-
-        double d1 = 0;
-        double d2 = 0;
-        for(int k = 0; k!= n; k++)
         {
-            if(i != k && color[i] == color[k])
-                d1 = max(d1, dis[i][k]);
-
-            if(j != k && color[j] == color[k])
-                d2 = max(d2, dis[j][k]);
+            int t;
+            scanf("%d", &t);
+            if(i > j)
+                addEdge(i, j, t);
         }
 
-        double dist = sqrt( (pes[i].x - pes[j].x) * (pes[i].x - pes[j].x)
-                           + (pes[i].y - pes[j].y) * (pes[i].y - pes[j].y) );
-
-        diameter = min(diameter,
-                       max(dist + d1 + d2,
-                           max(dia[color[i]], dia[color[j]])));
-    }
-
-    printf("%.6lf\n", diameter);
+    printf("%d\n", kruskal());
 
     return 0;
 }
-```
-
-BTW，对复杂代码的掌控能力还是不够。。虽然这道题有了完整思路，但是写不出完整的代码，最后还是参考了题解才写完...]]></content>
+```]]></content>
       <tags>
         <tag>ACM</tag>
+        <tag>Union-Find</tag>
         <tag>USACO</tag>
-        <tag>DFS</tag>
-        <tag>Floyd</tag>
+        <tag>MST</tag>
+        <tag>Kruskal</tag>
       </tags>
   </entry>
   <entry>
@@ -3204,160 +3358,6 @@ BTW, 果然学新的算法就要跟着代码一行一行调试～虽然感觉上
         <tag>ACM</tag>
         <tag>Rect-Cutting</tag>
         <tag>USACO</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>USACO 3.1.1 Agri-Net</title>
-    <url>/blog/2013/02/15/usaco-3-1-1/</url>
-    <content><![CDATA[
-标准的最小生成树，用了Kruskal算法，写了一个可以以后用的并查集类。
-
-```cpp
-/*
-ID: xjtuacm1
-PROG: agrinet
-LANG: C++
-*/
-#include<iostream>
-#include<stack>
-#include<cstring>
-#include<cstdio>
-#include<queue>
-#include<algorithm>
-#include<set>
-#include<map>
-#include<vector>
-#include<cmath>
-using namespace std;
-const int MAXDIS = 100000 + 10;
-const int N = 100;
-const int M = N * (N - 1) / 2;
-
-int n, m;
-int e;
-int u[M], v[M], w[M];
-
-int wr[M];
-
-void initGraph()
-{
-    e = 0;
-}
-
-void addEdge(int x, int y, int cost)
-{
-    u[e] = x;
-    v[e] = y;
-    w[e++] = cost;
-}
-
-class UnionFind
-{
-    int n;
-    int fa[N];
-    int r[N];
-
-public:
-    UnionFind(int nn)
-        : n(nn)
-    {
-        init();
-    }
-
-    void init()
-    {
-        memset(r, 0, sizeof(r));
-        for(int i = 0; i!= n; i++)
-            fa[i] = i;
-    }
-
-    int Find(int x)
-    {
-        if(x != fa[x])
-        {
-            fa[x] = Find(fa[x]);
-        }
-        return fa[x];
-    }
-
-    void Union(int x, int y)
-    {
-        Link(Find(x), Find(y));
-    }
-private:
-    void Link(int x, int y)
-    {
-        if(r[x] > r[y])
-        {
-            fa[y] = x;
-        }
-        else
-        {
-            fa[x] = y;
-            if(r[x] == r[y])
-                r[y]++;
-        }
-    }
-};
-
-bool cmp(int a, int b)
-{
-    return w[a] < w[b];
-}
-
-int kruskal()
-{
-    UnionFind uf(n);
-    for(int i = 0; i!= m; i++)
-        wr[i] = i;
-    int ret = 0;
-
-    sort(wr, wr+m, cmp);
-
-    for(int i = 0; i!= m; i++)
-    {
-        int ed = wr[i];
-        if(uf.Find(u[ed]) != uf.Find(v[ed]))
-        {
-            ret += w[ed];
-            uf.Union(u[ed], v[ed]);
-        }
-    }
-
-    return ret;
-}
-
-int main(int argc, char *argv[])
-{
-#ifdef ACM
-    freopen("in", "r", stdin);
-#else
-    freopen("agrinet.in", "r", stdin);
-    freopen("agrinet.out", "w", stdout);
-#endif // ACM
-
-    scanf("%d", &n);
-    m = n * (n - 1) / 2;
-    for(int i = 0; i!= n; i++)
-        for(int j = 0; j!= n; j++)
-        {
-            int t;
-            scanf("%d", &t);
-            if(i > j)
-                addEdge(i, j, t);
-        }
-
-    printf("%d\n", kruskal());
-
-    return 0;
-}
-```]]></content>
-      <tags>
-        <tag>ACM</tag>
-        <tag>Union-Find</tag>
-        <tag>USACO</tag>
-        <tag>MST</tag>
-        <tag>Kruskal</tag>
       </tags>
   </entry>
   <entry>
@@ -3557,8 +3557,8 @@ int main()
 ```]]></content>
       <tags>
         <tag>ACM</tag>
-        <tag>BFS</tag>
         <tag>DFS</tag>
+        <tag>BFS</tag>
         <tag>ForwardStar</tag>
         <tag>Functor</tag>
       </tags>
