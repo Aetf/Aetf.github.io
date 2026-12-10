@@ -1,7 +1,7 @@
 // NexT's random-color draws a number at random when the stylesheet compiles.
 // Here it returns the low end of its range, so css/main.css is the same on
 // every build. The theme colours the sidebar author links' dots with it, and
-// index.styl overrides that colour with one the browser draws per page view
-// (lib/injectors/author_dots.js).
+// index.styl overrides that colour with the one each page carries
+// (lib/filters/author_dots.js).
 random-color($min, $max)
     return $min
