@@ -28,5 +28,19 @@
       ],
       "automerge": true
     }
+  ],
+  "customManagers": [
+    {
+      "description": "linkcheck in tools/link_check.sh: its release, and the SHA-256 of that release's linux-x64 archive",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^tools/link_check\\.sh$/"
+      ],
+      "matchStrings": [
+        "LINKCHECK_VERSION=(?<currentValue>\\S+)\\nLINKCHECK_SHA256=(?<currentDigest>[0-9a-f]{64})"
+      ],
+      "depNameTemplate": "filiph/linkcheck",
+      "datasourceTemplate": "github-release-attachments"
+    }
   ]
 }
