@@ -1,7 +1,7 @@
 ---
 title: "Build KDevelop Against Custom KDevPlatform"
 tags: [c++, KDE, KDevelop, OpenSource, cmake]
-date: 2016-08-03T08:04:49-04:00
+date: 2016-08-03T08:04:50-04:00
 ---
 
 {% note info %}
