@@ -109,12 +109,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/line-highlight/prism-line-highlight.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/command-line/prism-command-line.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/plugins/toolbar/prism-toolbar.css">
-<script data-pjax>(() => {
-  const channel = () => Math.min(255, Math.round(Math.floor(Math.random() * 256) * 1.275));
-  document.documentElement.style.setProperty('--links-of-author-dot',
-    'rgb(' + channel() + ', ' + channel() + ', ' + channel() + ')');
-})();</script><!-- hexo injector head_end end --><link rel="alternate" href="/atom.xml" title="Unlimited Code Works" type="application/atom+xml">
-</head>
+<!-- hexo injector head_end end --><link rel="alternate" href="/atom.xml" title="Unlimited Code Works" type="application/atom+xml">
+<style class="pjax">:root{--links-of-author-dot:#9e0e7c}</style></head>
 
 <body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
   <div class="headband"></div>
@@ -349,8 +345,16 @@
         <span class="post-meta-item-icon">
             <i class="fa fa-tags"></i>
         </span><span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/gsoc2016/" itemprop="url" rel="index">
+                <span itemprop="name">GSoC2016</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
             <a href="/tags/c/" itemprop="url" rel="index">
                 <span itemprop="name">c++</span>
+            </a>
+        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+            <a href="/tags/lldb/" itemprop="url" rel="index">
+                <span itemprop="name">LLDB</span>
             </a>
         </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
             <a href="/tags/kde/" itemprop="url" rel="index">
@@ -363,14 +367,6 @@
         </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
             <a href="/tags/opensource/" itemprop="url" rel="index">
                 <span itemprop="name">OpenSource</span>
-            </a>
-        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-            <a href="/tags/gsoc2016/" itemprop="url" rel="index">
-                <span itemprop="name">GSoC2016</span>
-            </a>
-        </span>, <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-            <a href="/tags/lldb/" itemprop="url" rel="index">
-                <span itemprop="name">LLDB</span>
             </a>
         </span>
     </span>
@@ -398,7 +394,7 @@
 <p>First thing first, you need a working LLDB before you can use it inside KDevelop. For the LLDB MI Driver (<code>lldb-mi</code>), while it’s a standalone executable, its code is inside the LLDB repository and thus should come with a normal <code>LLDB</code> installation.</p>
 <p>However, as the current release of LLDB MI Driver contains several bugs, you have to build LLDB from source, with patches applied. Please refer to <a target="_blank" rel="noopener" href="https://lldb.llvm.org/resources/build.html">Building LLDB</a> for more detailed information on how to compile.</p>
 <p>To apply patches, after checking out the source code, run</p>
-<pre class="command-line language-bash" style="max-height: 30em" data-user="aetf" data-prismjs-copy-timeout="500" tabindex="0"><code id="a6781e3f" class="language-bash" data-prism-hydrate="{&quot;element&quot;:&quot;a6781e3f&quot;,&quot;language&quot;:&quot;bash&quot;,&quot;code&quot;:&quot;cd llvm/tools/lldb/tools/lldb-mi\npatch -i /path/to/patch.patch&quot;,&quot;settings&quot;:{},&quot;vars&quot;:{&quot;command-line&quot;:{&quot;numberOfLines&quot;:2,&quot;outputLines&quot;:[],&quot;continuationLineIndicies&quot;:{},&quot;complete&quot;:true}},&quot;highlightedCode&quot;:&quot;\u003cspan class=\&quot;token command\&quot;\u003e<span class=\&quot;token builtin class-name\&quot;>cd</span> llvm/tools/lldb/tools/lldb-mi</span>\n<span class=\&quot;token command\&quot;>patch <span class=\&quot;token parameter variable\&quot;>-i</span> /path/to/patch.patch</span>&quot;}"><span class="command-line-prompt"><span data-user="aetf" data-host="localhost"></span><span data-user="aetf" data-host="localhost"></span></span><span class="token command"><span class="token builtin class-name">cd</span> llvm/tools/lldb/tools/lldb-mi</span>
+<pre class="command-line language-bash" style="max-height: 30em" data-user="aetf" data-prismjs-copy-timeout="500" tabindex="0"><code id="d97ceedf" class="language-bash" data-prism-hydrate="{&quot;element&quot;:&quot;d97ceedf&quot;,&quot;language&quot;:&quot;bash&quot;,&quot;code&quot;:&quot;cd llvm/tools/lldb/tools/lldb-mi\npatch -i /path/to/patch.patch&quot;,&quot;settings&quot;:{},&quot;vars&quot;:{&quot;command-line&quot;:{&quot;numberOfLines&quot;:2,&quot;outputLines&quot;:[],&quot;continuationLineIndicies&quot;:{},&quot;complete&quot;:true}},&quot;highlightedCode&quot;:&quot;\u003cspan class=\&quot;token command\&quot;\u003e<span class=\&quot;token builtin class-name\&quot;>cd</span> llvm/tools/lldb/tools/lldb-mi</span>\n<span class=\&quot;token command\&quot;>patch <span class=\&quot;token parameter variable\&quot;>-i</span> /path/to/patch.patch</span>&quot;}"><span class="command-line-prompt"><span data-user="aetf" data-host="localhost"></span><span data-user="aetf" data-host="localhost"></span></span><span class="token command"><span class="token builtin class-name">cd</span> llvm/tools/lldb/tools/lldb-mi</span>
 <span class="token command">patch <span class="token parameter variable">-i</span> /path/to/patch.patch</span></code></pre>
 <p>Right now, only the patch for <a target="_blank" rel="noopener" href="https://llvm.org/bugs/show_bug.cgi?id=28026" title="LLDB-MI doesn't properly output CLI command response using console-stream-output stream">Bug 28026</a> is mandatory for stable reason, but there are patches fixing other minor problems available, too, please refer to <a href="/blog/2016/08/03/gsoc-kdevelop-lldb-status/" title="Current Status of LLDB Plugin for KDevelop">Current Status of LLDB Plugin for KDevelop</a>
 for a complete list.</p>
@@ -546,12 +542,12 @@ That post also has a comprehensive list of <a href="/blog/2016/08/03/gsoc-kdevel
 </div>
 
           <div class="post-tags">
+              <a href="/tags/gsoc2016/" rel="tag"># GSoC2016</a>
               <a href="/tags/c/" rel="tag"># c++</a>
+              <a href="/tags/lldb/" rel="tag"># LLDB</a>
               <a href="/tags/kde/" rel="tag"># KDE</a>
               <a href="/tags/kdevelop/" rel="tag"># KDevelop</a>
               <a href="/tags/opensource/" rel="tag"># OpenSource</a>
-              <a href="/tags/gsoc2016/" rel="tag"># GSoC2016</a>
-              <a href="/tags/lldb/" rel="tag"># LLDB</a>
           </div>
 
         
