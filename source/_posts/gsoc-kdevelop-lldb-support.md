@@ -52,7 +52,7 @@ This can be done by expose a interface class with all available lldb commands an
 #### Possible LLDB Interface to Use
 LLDB released LLDB-MI on 2014, and there is another project LLDBMI2 that does the same thing. Along with those, there is the good old C++ API. Further investigation and evaluation is needed to finally determine on which one to use. Here just list a brief description of each choise.
 
-- [LLDB-MI](https://www.codeplay.com/portal/lldb-mi-driver---part-1-introduction)
+- [LLDB-MI](https://web.archive.org/web/20241223070339/https://www.codeplay.com/portal/blogs/2014/08/08/lldb-mi-driver-part-1-introduction)
     * Included in the LLDB source code, which means better support
     * A good separation of input/factory/output
     * Seems only support remote debugging
