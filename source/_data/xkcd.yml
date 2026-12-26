@@ -1,5 +1,22 @@
-- 162 # Angular Momentum
-- 1782 # Team Chat (IRC)
-- 1806 # Borrow Your Laptop
-- 979 # Wisdom of the Ancients
-- 448 # Good Morning
+# The comics the home page's random_xkcd tag picks one of, as https://xkcd.com/<num>/info.0.json gives
+# each. They are kept here so that a build asks nobody.
+- num: 162
+  title: "Angular Momentum"
+  alt: "With reasonable assumptions about latitude and body shape, how much time might she gain them?  Note: whatever the answer, sunrise always comes too soon. (Also, is it worth it if she throws up?)"
+  img: "https://imgs.xkcd.com/comics/angular_momentum.jpg"
+- num: 1782
+  title: "Team Chat"
+  alt: "2078: He announces that he's finally making the jump from screen+irssi to tmux+weechat."
+  img: "https://imgs.xkcd.com/comics/team_chat.png"
+- num: 1806
+  title: "Borrow Your Laptop"
+  alt: "If used with software that could keep up, a scroll wheel mapped to send a stream of 'undo' and 'redo' events could be kind of cool."
+  img: "https://imgs.xkcd.com/comics/borrow_your_laptop.png"
+- num: 979
+  title: "Wisdom of the Ancients"
+  alt: "All long help threads should have a sticky globally-editable post at the top saying 'DEAR PEOPLE FROM THE FUTURE: Here's what we've figured out so far ...'"
+  img: "https://imgs.xkcd.com/comics/wisdom_of_the_ancients.png"
+- num: 448
+  title: "Good Morning"
+  alt: "As my standard, I use going to sleep at midnight and waking up at 8 AM."
+  img: "https://imgs.xkcd.com/comics/good_morning.png"

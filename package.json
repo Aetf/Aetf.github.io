@@ -43,8 +43,7 @@
     "katex": "^0.16.0",
     "lodash": "^4.17.21",
     "markdown-it-texmath": "^1.0.0",
-    "prism-themes": "^1.8.0",
-    "xkcd-api": "^1.2.0"
+    "prism-themes": "^1.8.0"
   },
   "devDependencies": {
     "ava": "^7.0.0",
